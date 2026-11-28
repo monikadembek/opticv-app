@@ -281,6 +281,18 @@ export class CvService {
     const { name, ...structuredData } = body;
     const { tier, periodStart, periodEnd, cancelAtPeriodEnd } =
       await this.resolveTierAndPeriod(userId);
+
+    const maxStoredCvs = TIER_LIMITS[tier].maxStoredCvs;
+    const activeCount = await this.prisma.cvDocument.count({
+      where: { userId, isActive: true },
+    });
+    if (activeCount >= maxStoredCvs) {
+      throw new ForbiddenException({
+        code: 'CV_LIMIT_EXCEEDED',
+        limit: maxStoredCvs,
+      });
+    }
+
     await this.quotaService.checkAndConsume(
       userId,
       'CV_BUILDER',

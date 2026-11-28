@@ -1,16 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   inject,
   OnInit,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
+import { Tooltip, TooltipModule } from 'primeng/tooltip';
 import { CvFileList } from './components/cv-file-list/cv-file-list';
 import { OptimizationList } from './components/optimization-list/optimization-list';
 import { CvStore } from '../../core/stores/cv.store';
@@ -34,6 +37,7 @@ import { getCvSource, getErrorMessage } from '../../shared/utils';
     RouterLink,
     TabsModule,
     ButtonModule,
+    TooltipModule,
     CvFileList,
     OptimizationList,
     ConfirmDialogModule,
@@ -66,6 +70,31 @@ export class Dashboard implements OnInit {
   readonly optimizationsError = signal<string | null>(null);
 
   lastActivityTime = signal<Date | null>(null);
+
+  readonly createCvBlockedMessage = computed<string | null>(() => {
+    switch (this.planUsageStore.cvBuilderBlockReason()) {
+      case 'CV_BUILDER':
+        return "You've reached your CV builder limit for this billing period.";
+      case 'STORED_CVS':
+        return "You've reached your limit of stored CVs. Delete a CV to create a new one.";
+      default:
+        return null;
+    }
+  });
+
+  private readonly createCvTooltip = viewChild(Tooltip);
+
+  /**
+   * PrimeNG only binds focus listeners to an inner `.p-component` (here the
+   * disabled button), so the focusable wrapper drives the tooltip manually.
+   */
+  showCreateCvTooltip(): void {
+    this.createCvTooltip()?.activate();
+  }
+
+  hideCreateCvTooltip(): void {
+    this.createCvTooltip()?.deactivate();
+  }
 
   readonly renameTarget = signal<CvDocumentListItem | null>(null);
   readonly renaming = signal(false);
@@ -226,7 +255,7 @@ export class Dashboard implements OnInit {
   }
 
   onUpgradeClicked(
-    place: 'usage_meter_optimizations' | 'usage_meter_cvs',
+    place: 'usage_meter_optimizations' | 'usage_meter_cv_builder',
   ): void {
     posthog.capture('upgrade_cta_clicked', { page: 'dashboard', place });
   }

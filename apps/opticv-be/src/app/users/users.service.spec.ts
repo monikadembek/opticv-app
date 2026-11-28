@@ -490,7 +490,7 @@ describe('UsersService', () => {
             resetsAt: '2026-08-01T00:00:00.000Z',
           },
         ],
-        storedCvs: { used: 3, limit: 5 },
+        storedCvs: { used: 3, limit: 30 },
       });
     });
 

@@ -1,10 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
-import { signal } from '@angular/core';
+import { signal, type ResourceStatus } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import type { CvDocument, CvStructuredData } from '@opticv/datatypes';
+import type {
+  CvDocument,
+  CvStructuredData,
+  QuotaStatus,
+  UsageStatus,
+} from '@opticv/datatypes';
 import { CvBuilder } from './cv-builder';
 import { CvApiService } from '../../core/services/cv-api.service';
 import { By } from '@angular/platform-browser';
@@ -52,6 +57,19 @@ const mockCvDocument: CvDocument = {
   updatedAt: '2024-01-01T00:00:00.000Z',
 };
 
+const mockCvBuilderQuota: QuotaStatus = {
+  feature: 'CV_BUILDER',
+  used: 0,
+  limit: 5,
+  remaining: 5,
+  resetsAt: '2026-12-01T12:00:00.000Z',
+};
+
+const mockUsage: UsageStatus = {
+  quotas: [mockCvBuilderQuota],
+  storedCvs: { used: 0, limit: 30 },
+};
+
 function makeActivatedRoute(id: string | null = null) {
   return {
     snapshot: {
@@ -85,6 +103,11 @@ describe('CvBuilder', () => {
         } | null>
       >;
     };
+    usageStatus: {
+      value: ReturnType<typeof signal<UsageStatus | null>>;
+      status: ReturnType<typeof signal<ResourceStatus>>;
+    };
+    reloadUsageStatus: ReturnType<typeof vi.fn>;
   };
   let cvExportService: {
     exportToPdf: ReturnType<typeof vi.fn>;
@@ -122,6 +145,11 @@ describe('CvBuilder', () => {
           subscription: { tier: string; status: string } | null;
         } | null>(null),
       },
+      usageStatus: {
+        value: signal<UsageStatus | null>(mockUsage),
+        status: signal<ResourceStatus>('resolved'),
+      },
+      reloadUsageStatus: vi.fn(),
     };
     cvExportService = {
       exportToPdf: vi.fn().mockResolvedValue(undefined),
@@ -337,6 +365,16 @@ describe('CvBuilder', () => {
     it('does not show a duplicate toast for QUOTA_EXCEEDED errors', () => {
       cvApiService.createManualCv.mockReturnValue(
         throwError(() => ({ error: { code: 'QUOTA_EXCEEDED' } })),
+      );
+
+      component.save();
+
+      expect(messageService.add).not.toHaveBeenCalled();
+    });
+
+    it('does not show a duplicate toast for CV_LIMIT_EXCEEDED errors', () => {
+      cvApiService.createManualCv.mockReturnValue(
+        throwError(() => ({ error: { code: 'CV_LIMIT_EXCEEDED' } })),
       );
 
       component.save();

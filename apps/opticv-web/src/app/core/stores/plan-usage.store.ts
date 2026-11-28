@@ -4,12 +4,33 @@ import { getEffectiveTier } from '@opticv/datatypes';
 import type { QuotaStatus, SubscriptionTier } from '@opticv/datatypes';
 import { UserSettingsApiService } from '../services/user-settings-api.service';
 
+export type CvBuilderBlockReason = 'CV_BUILDER' | 'STORED_CVS';
+
 export const PlanUsageStore = signalStore(
   { providedIn: 'root' },
   withComputed((_store, api = inject(UserSettingsApiService)) => {
     const storedCvs = computed(
       () => api.usageStatus.value()?.storedCvs ?? null,
     );
+    const isAtCvLimit = computed(() => {
+      const cvs = storedCvs();
+      return cvs !== null && cvs.used >= cvs.limit;
+    });
+    const cvBuilderQuota = computed<QuotaStatus | null>(
+      () =>
+        api.usageStatus
+          .value()
+          ?.quotas.find((quota) => quota.feature === 'CV_BUILDER') ?? null,
+    );
+    const isAtCvBuilderLimit = computed(() => {
+      const quota = cvBuilderQuota();
+      return quota !== null && quota.used >= quota.limit;
+    });
+    const cvBuilderBlockReason = computed<CvBuilderBlockReason | null>(() => {
+      if (isAtCvBuilderLimit()) return 'CV_BUILDER';
+      if (isAtCvLimit()) return 'STORED_CVS';
+      return null;
+    });
     const effectiveTier = computed<SubscriptionTier | null>(() => {
       const subscription = api.userProfile.value()?.subscription;
       return subscription
@@ -33,10 +54,12 @@ export const PlanUsageStore = signalStore(
           null,
       ),
       storedCvs,
-      isAtCvLimit: computed(() => {
-        const cvs = storedCvs();
-        return cvs !== null && cvs.used >= cvs.limit;
-      }),
+      isAtCvLimit,
+      usageStatusState: computed(() => api.usageStatus.status()),
+      cvBuilderQuota,
+      isAtCvBuilderLimit,
+      cvBuilderBlockReason,
+      isCvBuilderBlocked: computed(() => cvBuilderBlockReason() !== null),
     };
   }),
   withMethods((_store, api = inject(UserSettingsApiService)) => ({

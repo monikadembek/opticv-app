@@ -110,7 +110,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
       LINKEDIN: 10,
       CV_BUILDER: 5,
     },
-    maxStoredCvs: 5,
+    maxStoredCvs: 30,
     allowedTemplates: 'ALL',
   },
   PRO: {
@@ -121,7 +121,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
       LINKEDIN: 30,
       CV_BUILDER: 10,
     },
-    maxStoredCvs: 10,
+    maxStoredCvs: 50,
     allowedTemplates: 'ALL',
   },
 };

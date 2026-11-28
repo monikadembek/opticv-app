@@ -177,7 +177,7 @@
   >
     <div class="mb-3 flex items-center justify-between">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">
-        Usage this month
+        Current billing period usage
       </h2>
       @if (usage.quotas.length > 0 && usage.quotas[0].resetsAt) {
       <span class="text-sm text-gray-500">
@@ -203,10 +203,15 @@
         />
       </li>
       }
-      <li class="flex flex-col gap-2 text-sm">
-        <div class="flex items-center justify-between">
-          <span>Stored CV documents</span>
-          <span class="text-gray-600">
+      <li class="flex flex-col gap-2 text-sm mt-2">
+        <div
+          class="flex items-center justify-between border-t-1 border-gray-200"
+        >
+          <span
+            class="text-sm font-semibold uppercase tracking-wide text-gray-500 pt-4"
+            >Total number of stored CV documents</span
+          >
+          <span class="text-gray-600 pt-4">
             {{ usage.storedCvs.used }} / {{ usage.storedCvs.limit }}
           </span>
         </div>

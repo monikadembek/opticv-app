@@ -117,9 +117,9 @@ describe('Pricing', () => {
       expect(free.textContent).toContain('1 CV upload stored');
       expect(free.textContent).toContain('1 CV optimization per month');
       expect(free.textContent).toContain('2 CV templates');
-      expect(basic.textContent).toContain('5 CV uploads stored');
+      expect(basic.textContent).toContain('30 CV uploads stored');
       expect(basic.textContent).toContain('10 CV optimizations per month');
-      expect(pro.textContent).toContain('10 CV uploads stored');
+      expect(pro.textContent).toContain('50 CV uploads stored');
       expect(pro.textContent).toContain('30 CV optimizations per month');
       expect(pro.textContent).toContain('Multiple ATS-friendly CV templates');
     });

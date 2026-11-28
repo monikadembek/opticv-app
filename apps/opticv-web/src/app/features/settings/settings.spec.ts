@@ -239,6 +239,8 @@ describe('Settings', () => {
       fixture.detectChanges();
 
       const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('Current billing period usage');
+      expect(text).not.toContain('Usage this month');
       expect(text).toContain('LinkedIn content generations');
       expect(text).toContain('2 / 10');
       expect(text).toContain('4 / 10');

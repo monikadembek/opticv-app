@@ -327,11 +327,11 @@ describe('CvService', () => {
       expect(mockPrisma.cvDocument.create).toHaveBeenCalled();
     });
 
-    it('uses the BASIC tier cap (5) when the user has no FREE-tier limit', async () => {
+    it('uses the BASIC tier cap (30) when the user has no FREE-tier limit', async () => {
       mockPrisma.subscription.findUnique.mockResolvedValueOnce({
         tier: 'BASIC',
       });
-      mockPrisma.cvDocument.count.mockResolvedValueOnce(4);
+      mockPrisma.cvDocument.count.mockResolvedValueOnce(29);
       const file = makeFile();
 
       await expect(service.uploadCv(file, 'user-id')).resolves.toBeDefined();
@@ -627,6 +627,48 @@ describe('CvService', () => {
         service.createManualCv(mockStructuredData, 'user-id'),
       ).rejects.toThrow(ForbiddenException);
       expect(mockPrisma.cvDocument.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects with CV_LIMIT_EXCEEDED without consuming quota when at the stored CV cap', async () => {
+      mockPrisma.subscription.findUnique.mockResolvedValueOnce(null);
+      mockPrisma.cvDocument.count.mockResolvedValueOnce(1);
+
+      const error = await service
+        .createManualCv(mockStructuredData, 'user-id')
+        .catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(ForbiddenException);
+      expect((error as ForbiddenException).getResponse()).toEqual({
+        code: 'CV_LIMIT_EXCEEDED',
+        limit: 1,
+      });
+      expect(mockQuotaService.checkAndConsume).not.toHaveBeenCalled();
+      expect(mockPrisma.cvDocument.create).not.toHaveBeenCalled();
+    });
+
+    it('uses the effective tier stored CV cap when checking the limit', async () => {
+      mockPrisma.subscription.findUnique.mockResolvedValueOnce({
+        tier: 'BASIC',
+        status: 'ACTIVE',
+        currentPeriodStart: new Date('2026-11-01'),
+        currentPeriodEnd: new Date('2026-12-01'),
+        cancelAtPeriodEnd: false,
+      });
+      mockPrisma.cvDocument.count.mockResolvedValueOnce(29);
+
+      await service.createManualCv(mockStructuredData, 'user-id');
+
+      expect(mockPrisma.cvDocument.count).toHaveBeenCalledWith({
+        where: { userId: 'user-id', isActive: true },
+      });
+      expect(mockQuotaService.checkAndConsume).toHaveBeenCalledWith(
+        'user-id',
+        'CV_BUILDER',
+        'BASIC',
+        expect.any(Date),
+        expect.any(Date),
+        false,
+      );
     });
 
     it('propagates ForbiddenException when the feature is not available on the tier', async () => {
