@@ -1,10 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
-import { signal } from '@angular/core';
+import { signal, type ResourceStatus } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import type { CvDocument, CvStructuredData } from '@opticv/datatypes';
+import posthog from 'posthog-js';
+import type {
+  CvDocument,
+  CvStructuredData,
+  QuotaStatus,
+  UsageStatus,
+} from '@opticv/datatypes';
 import { CvBuilder } from './cv-builder';
 import { CvApiService } from '../../core/services/cv-api.service';
 import { By } from '@angular/platform-browser';
@@ -52,6 +58,24 @@ const mockCvDocument: CvDocument = {
   updatedAt: '2024-01-01T00:00:00.000Z',
 };
 
+function makeUsage(
+  builderUsed: number,
+  storedUsed = 0,
+  resetsAt: string | null = '2026-12-01T12:00:00.000Z',
+): UsageStatus {
+  const builderQuota: QuotaStatus = {
+    feature: 'CV_BUILDER',
+    used: builderUsed,
+    limit: 5,
+    remaining: Math.max(0, 5 - builderUsed),
+    resetsAt,
+  };
+  return {
+    quotas: [builderQuota],
+    storedCvs: { used: storedUsed, limit: 30 },
+  };
+}
+
 function makeActivatedRoute(id: string | null = null) {
   return {
     snapshot: {
@@ -85,13 +109,22 @@ describe('CvBuilder', () => {
         } | null>
       >;
     };
+    usageStatus: {
+      value: ReturnType<typeof signal<UsageStatus | null>>;
+      status: ReturnType<typeof signal<ResourceStatus>>;
+    };
+    reloadUsageStatus: ReturnType<typeof vi.fn>;
   };
   let cvExportService: {
     exportToPdf: ReturnType<typeof vi.fn>;
     exportToDocx: ReturnType<typeof vi.fn>;
   };
 
-  function setup(routeId: string | null = null, beforeCompile?: () => void) {
+  function setup(
+    routeId: string | null = null,
+    beforeCompile?: () => void,
+    configureUsage?: () => void,
+  ) {
     vi.stubGlobal(
       'ResizeObserver',
       vi.fn(function () {
@@ -122,6 +155,11 @@ describe('CvBuilder', () => {
           subscription: { tier: string; status: string } | null;
         } | null>(null),
       },
+      usageStatus: {
+        value: signal<UsageStatus | null>(makeUsage(0)),
+        status: signal<ResourceStatus>('resolved'),
+      },
+      reloadUsageStatus: vi.fn(),
     };
     cvExportService = {
       exportToPdf: vi.fn().mockResolvedValue(undefined),
@@ -141,6 +179,7 @@ describe('CvBuilder', () => {
       ],
     });
     beforeCompile?.();
+    configureUsage?.();
     TestBed.compileComponents();
 
     fixture = TestBed.createComponent(CvBuilder);
@@ -337,6 +376,16 @@ describe('CvBuilder', () => {
     it('does not show a duplicate toast for QUOTA_EXCEEDED errors', () => {
       cvApiService.createManualCv.mockReturnValue(
         throwError(() => ({ error: { code: 'QUOTA_EXCEEDED' } })),
+      );
+
+      component.save();
+
+      expect(messageService.add).not.toHaveBeenCalled();
+    });
+
+    it('does not show a duplicate toast for CV_LIMIT_EXCEEDED errors', () => {
+      cvApiService.createManualCv.mockReturnValue(
+        throwError(() => ({ error: { code: 'CV_LIMIT_EXCEEDED' } })),
       );
 
       component.save();
@@ -558,6 +607,139 @@ describe('CvBuilder', () => {
 
       expect(failed.componentInstance.hasUnsavedChanges()).toBe(false);
       expect(failed.componentInstance.canDeactivate()).toBe(true);
+    });
+  });
+
+  describe('entry limit check', () => {
+    const text = () => fixture.nativeElement.textContent as string;
+    const nameInput = () => fixture.nativeElement.querySelector('#cv-name');
+
+    function setUsage(usage: UsageStatus | null, status: ResourceStatus) {
+      userSettingsApiService.usageStatus.value.set(usage);
+      userSettingsApiService.usageStatus.status.set(status);
+    }
+
+    function setTier(tier: 'FREE' | 'BASIC' | 'PRO') {
+      userSettingsApiService.userProfile.value.set({
+        subscription: { tier, status: 'ACTIVE' },
+      });
+    }
+
+    it('reloads usage on entry in create mode', () => {
+      setup(null);
+      expect(userSettingsApiService.reloadUsageStatus).toHaveBeenCalledOnce();
+    });
+
+    it.each<ResourceStatus>(['loading', 'reloading', 'idle'])(
+      'shows a checking state and no form while usage status is %s',
+      (status) => {
+        setup(null, undefined, () => setUsage(makeUsage(0), status));
+
+        expect(component.entryLimitCheck()).toBe('checking');
+        expect(text()).toContain('Checking your plan limits');
+        expect(nameInput()).toBeNull();
+      },
+    );
+
+    it('shows the form when usage resolves below the limits', () => {
+      setup(null);
+
+      expect(component.entryLimitCheck()).toBe('allowed');
+      expect(nameInput()).toBeTruthy();
+    });
+
+    it('shows the CV builder limit panel when the quota is reached', () => {
+      setup(null, undefined, () => {
+        setTier('BASIC');
+        setUsage(makeUsage(5), 'resolved');
+      });
+
+      expect(component.entryLimitCheck()).toBe('blocked');
+      expect(component.blockReason()).toBe('CV_BUILDER');
+      expect(nameInput()).toBeNull();
+      expect(text()).toContain('5 of 5 CVs built');
+      expect(text()).toContain('CVs built in the current billing period.');
+      expect(text()).toContain('Your limit resets on Dec 1, 2026.');
+      expect(text()).toContain('Upgrade your plan to build more.');
+      expect(text()).toContain('Go to dashboard');
+      expect(text()).toContain('View plans');
+    });
+
+    it('omits the reset date when the quota has no reset date', () => {
+      setup(null, undefined, () => setUsage(makeUsage(5, 0, null), 'resolved'));
+
+      expect(text()).not.toContain('Your limit resets on');
+    });
+
+    it('shows the stored CV limit panel when only the stored limit is reached', () => {
+      setup(null, undefined, () => setUsage(makeUsage(1, 30), 'resolved'));
+
+      expect(component.blockReason()).toBe('STORED_CVS');
+      expect(nameInput()).toBeNull();
+      expect(text()).toContain('30 of 30 CVs stored');
+      expect(text()).toContain('Delete a CV from your dashboard');
+      expect(text()).toContain('or upgrade your plan');
+    });
+
+    it('hides upgrade options for PRO users', () => {
+      setup(null, undefined, () => {
+        setTier('PRO');
+        setUsage(makeUsage(5), 'resolved');
+      });
+
+      expect(text()).not.toContain('View plans');
+      expect(text()).not.toContain('Upgrade your plan');
+    });
+
+    it('fails open and shows the form when usage fails to load', () => {
+      setup(null, undefined, () => setUsage(null, 'error'));
+
+      expect(component.entryLimitCheck()).toBe('allowed');
+      expect(nameInput()).toBeTruthy();
+    });
+
+    it('keeps the entry decision when usage changes later', () => {
+      setup(null);
+      expect(component.entryLimitCheck()).toBe('allowed');
+
+      setUsage(makeUsage(5), 'resolved');
+      fixture.detectChanges();
+
+      expect(component.entryLimitCheck()).toBe('allowed');
+      expect(nameInput()).toBeTruthy();
+    });
+
+    it('decides once usage resolves after loading', () => {
+      setup(null, undefined, () => setUsage(null, 'loading'));
+      expect(component.entryLimitCheck()).toBe('checking');
+
+      setUsage(makeUsage(5), 'resolved');
+      fixture.detectChanges();
+
+      expect(component.entryLimitCheck()).toBe('blocked');
+    });
+
+    it('tracks the View plans click', () => {
+      const captureSpy = vi.spyOn(posthog, 'capture');
+      setup(null, undefined, () => setUsage(makeUsage(5), 'resolved'));
+
+      const buttons = Array.from(
+        fixture.nativeElement.querySelectorAll('button'),
+      ) as HTMLButtonElement[];
+      buttons.find((b) => b.textContent?.includes('View plans'))?.click();
+
+      expect(captureSpy).toHaveBeenCalledWith('upgrade_cta_clicked', {
+        page: 'cv_builder',
+        place: 'cv_builder_limit_prompt',
+      });
+    });
+
+    it('does not check limits in edit mode', () => {
+      setup('doc-id', undefined, () => setUsage(makeUsage(5, 30), 'resolved'));
+
+      expect(userSettingsApiService.reloadUsageStatus).not.toHaveBeenCalled();
+      expect(component.entryLimitCheck()).toBe('allowed');
+      expect(nameInput()).toBeTruthy();
     });
   });
 

@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
@@ -17,6 +17,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import posthog from 'posthog-js';
 import {
   CV_NAME_MAX_LENGTH,
   DEFAULT_CV_NAME,
@@ -33,6 +34,11 @@ import {
 import { CvApiService } from '../../core/services/cv-api.service';
 import { CvStore } from '../../core/stores/cv.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
+import {
+  PlanUsageStore,
+  type CvBuilderBlockReason,
+} from '../../core/stores/plan-usage.store';
+import { UsageMeter } from '../../shared/usage-meter/usage-meter';
 import { SectionCard } from '../cv-optimization/components/section-card/section-card';
 import { CvA4Preview } from '../cv-optimization/components/cv-a4-preview/cv-a4-preview';
 import { CvExportDialog } from '../cv-optimization/components/cv-export-dialog/cv-export-dialog';
@@ -77,6 +83,8 @@ const EMPTY_CONTACT: CvContactInfo = {
     EducationSection,
     ConfirmDialogModule,
     CvExportDialog,
+    UsageMeter,
+    DatePipe,
   ],
   templateUrl: './cv-builder.html',
   styleUrl: './cv-builder.css',
@@ -96,6 +104,7 @@ export class CvBuilder implements HasUnsavedChanges {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly userSettingsApiService = inject(UserSettingsApiService);
   private readonly cvExportService = inject(CvExportService);
+  readonly planUsageStore = inject(PlanUsageStore);
 
   readonly cvId = signal<string | null>(null);
 
@@ -141,6 +150,11 @@ export class CvBuilder implements HasUnsavedChanges {
   readonly loading = signal<boolean>(false);
   readonly loadError = signal<string | null>(null);
 
+  readonly entryLimitCheck = signal<'checking' | 'allowed' | 'blocked'>(
+    'allowed',
+  );
+  readonly blockReason = signal<CvBuilderBlockReason | null>(null);
+
   readonly skills = computed<string[]>(() =>
     this.skillsText()
       .split(',')
@@ -179,13 +193,34 @@ export class CvBuilder implements HasUnsavedChanges {
       }
     });
 
+    effect(() => {
+      if (this.entryLimitCheck() !== 'checking') return;
+      const status = this.planUsageStore.usageStatusState();
+      if (status === 'resolved') {
+        const reason = this.planUsageStore.cvBuilderBlockReason();
+        this.blockReason.set(reason);
+        this.entryLimitCheck.set(reason ? 'blocked' : 'allowed');
+      } else if (status === 'error') {
+        this.entryLimitCheck.set('allowed');
+      }
+    });
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.cvId.set(id);
       this.loadExistingCv(id);
     } else {
       this.markAsSaved();
+      this.entryLimitCheck.set('checking');
+      this.planUsageStore.reload();
     }
+  }
+
+  onUpgradeClicked(): void {
+    posthog.capture('upgrade_cta_clicked', {
+      page: 'cv_builder',
+      place: 'cv_builder_limit_prompt',
+    });
   }
 
   private markAsSaved(): void {
@@ -378,7 +413,11 @@ export class CvBuilder implements HasUnsavedChanges {
       error: (err) => {
         this.saving.set(false);
         const code = err?.error?.code;
-        if (code !== 'QUOTA_EXCEEDED' && code !== 'FEATURE_NOT_AVAILABLE') {
+        if (
+          code !== 'QUOTA_EXCEEDED' &&
+          code !== 'FEATURE_NOT_AVAILABLE' &&
+          code !== 'CV_LIMIT_EXCEEDED'
+        ) {
           this.messageService.add({
             severity: 'error',
             summary: 'Save failed',
