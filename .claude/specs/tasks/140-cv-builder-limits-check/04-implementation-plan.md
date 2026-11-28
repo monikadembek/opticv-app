@@ -111,11 +111,12 @@ Add inside the existing `withComputed`:
 
 **File:** `apps/opticv-web/src/app/features/settings/settings.html`
 
-- [ ] Change the usage section heading text from `Usage this month` to `Current billing period`. No other changes.
+- [ ] Change the usage section heading text from `Usage this month` to `Current billing period usage`.
+- [ ] Restyle the stored-CV row (spec §4): label `Total number of stored CV documents` in the section-heading style, `mt-2` on the `<li>`, `border-t-1 border-gray-200` on the row, `pt-4` on the label and the value. No other changes.
 
 **File:** `apps/opticv-web/src/app/features/settings/settings.spec.ts`
 
-- [ ] Add or update an assertion that the usage section heading reads `Current billing period` when usage status has a value.
+- [ ] Add or update an assertion that the usage section heading reads `Current billing period usage` (and `Usage this month` is absent) when usage status has a value.
 
 ---
 

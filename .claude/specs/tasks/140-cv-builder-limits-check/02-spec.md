@@ -8,7 +8,7 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 
 1. Raise the stored-CV limits for paid plans (`maxStoredCvs`: BASIC → 30, PRO → 50).
 2. Make the dashboard stats show stored CVs against the plan limit, and show CV_BUILDER usage (instead of stored CVs) in the usage card.
-3. Rename the "Usage this month" heading to **"Current billing period"** on the dashboard and settings pages.
+3. Rename the "Usage this month" heading to **"Current billing period"** on the dashboard and **"Current billing period usage"** on the settings page, and visually separate the stored-CV row in the settings usage section.
 4. Prevent creating a new CV in the CV builder when the user has reached either the **CV_BUILDER quota** or the **stored-CV limit (`maxStoredCvs`)** — enforced in the frontend (dashboard button + `/cv-builder` page) and in the backend (`createManualCv`).
 
 ## Context
@@ -30,7 +30,7 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Replacement for "Usage this month" | **"Current billing period"** |
+| 1 | Replacement for "Usage this month" | **"Current billing period"** (dashboard); **"Current billing period usage"** (settings, decided during implementation) |
 | 2 | Should `maxStoredCvs` also block creating a CV in the builder? | **Yes, frontend + backend** |
 | 3 | What `/cv-builder` shows when the limit is reached | **Reuse the upload-cv "limit reached" pattern**; the form is not shown |
 | 4 | Explanation on the disabled "Create CV" button | **Tooltip + accessible text** |
@@ -43,6 +43,7 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 - Dashboard first stats card: show `used / limit` for stored CVs.
 - Dashboard usage card: replace the "CVs stored" meter with a CV_BUILDER usage meter.
 - Heading rename on the dashboard and settings pages.
+- Settings usage section: restyle the stored-CV row so it reads as a separate total, not as a per-period quota.
 - New computed values in `PlanUsageStore` for CV_BUILDER quota and "can create CV in builder".
 - Dashboard "Create CV" button: disabled with a tooltip when a limit is reached.
 - `/cv-builder` (create mode): limit check on entry; show the limit-reached panel instead of the form.
@@ -84,7 +85,13 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 
 ### 4. Settings — usage section
 
-- Heading text changes from "Usage this month" to **"Current billing period"**. Nothing else changes; the quota list already includes CV_BUILDER and the stored-CV row.
+- Heading text changes from "Usage this month" to **"Current billing period usage"**.
+- The stored-CV row is restyled to separate it from the per-billing-period quotas above it (stored CVs are a running total and do not reset):
+  - Label text changes from "Stored CV documents" to **"Total number of stored CV documents"**.
+  - The row is set off by a top margin and a top border (`mt-2`, `border-t-1 border-gray-200`), with `pt-4` spacing above the label and the value.
+  - The label uses the same style as the section heading (`text-sm font-semibold uppercase tracking-wide text-gray-500`).
+  - The value stays `{{ usage.storedCvs.used }} / {{ usage.storedCvs.limit }}`.
+- Nothing else changes. The quota list already includes CV_BUILDER.
 
 ### 5. PlanUsageStore additions
 
@@ -158,7 +165,7 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 
 - "Current number of CVs stored" means the server-side count of active CVs (`UsageStatus.storedCvs.used`), consistent with the limit check.
 - The CV_BUILDER meter label is "CVs built" (the task doesn't give wording).
-- The heading rename applies only to the "Usage this month" headings on the dashboard and settings pages, not to other copy (e.g. pricing).
+- The heading rename applies only to the "Usage this month" headings on the dashboard and settings pages, not to other copy (e.g. pricing). The settings heading adds "usage" ("Current billing period usage"), because that section sits among other settings sections and the extra word identifies it.
 - New PostHog places: `usage_meter_cv_builder` (dashboard), `cv_builder_limit_prompt` (builder page, `page: 'cv_builder'`).
 - If usage status fails to load, the frontend fails open (button enabled, form shown) and relies on backend enforcement.
 
@@ -166,7 +173,7 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
 
 - `TIER_LIMITS.BASIC.maxStoredCvs === 30` and `TIER_LIMITS.PRO.maxStoredCvs === 50`. Any tests or fixtures that hardcode 5/10 for these are updated.
 - Dashboard shows `used / limit` in the stored-CVs card, a "CVs built" meter in the usage card, and the heading "Current billing period".
-- Settings usage heading reads "Current billing period".
+- Settings usage heading reads "Current billing period usage". The stored-CV row is labelled "Total number of stored CV documents" and is visually separated from the quota list.
 - "Create CV" is disabled with an accessible tooltip when the CV_BUILDER quota or stored-CV limit is reached. Otherwise it is enabled.
 - `/cv-builder` shows the limit-reached panel (no form) when blocked, the form when allowed, and a loading state while usage loads. `/cv-builder/:id` is unaffected.
 - Backend `createManualCv` rejects with `CV_LIMIT_EXCEEDED` when at the stored-CV limit, without using CV_BUILDER quota.
@@ -175,6 +182,6 @@ Azure DevOps Task: 140 — Check CV_BUILDER limit before creating new cv in the 
   - `plan-usage.store` spec: `cvBuilderQuota`, `isAtCvBuilderLimit`, `isCvBuilderBlocked`.
   - `dashboard.spec.ts`: heading text, stats card format, CV_BUILDER meter, button disabled/enabled states.
   - `cv-builder.spec.ts`: blocked/allowed/loading states in create mode; edit mode unaffected; no toast on `CV_LIMIT_EXCEEDED`.
-  - `settings` spec: heading text.
+  - `settings` spec: heading text ("Current billing period usage", and "Usage this month" is absent).
   - `pricing.spec.ts`: still passes with the new values.
 - `npm exec nx run-many -t lint typecheck test build` passes. No breaking changes to the API contract other than the new error case.

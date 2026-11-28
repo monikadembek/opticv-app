@@ -12,7 +12,16 @@ Tests, lint and build were **not** run as part of this review. This is a static 
 
 #### Critical (must fix before merge)
 
-1. **File length limit exceeded:** `apps/opticv-web/src/app/features/cv-builder/cv-builder.spec.ts` has 1122 lines. `rules.md` says "Do not create files longer than 1000 lines. If a file exceeds this limit, split it into smaller modules." This task added about 188 lines and pushed the file over the limit. The new `describe('entry limit check', …)` block is self-contained, so it can move into its own spec file (for example `cv-builder.entry-limit.spec.ts`).
+1. **[RESOLVED — follow-up]** **File length limit exceeded:** `apps/opticv-web/src/app/features/cv-builder/cv-builder.spec.ts` had 1122 lines. `rules.md` says "Do not create files longer than 1000 lines. If a file exceeds this limit, split it into smaller modules." This task added about 188 lines and pushed the file over the limit.
+   - **Fix applied:** the self-contained `describe('entry limit check', …)` block (13 tests) moved to a new `cv-builder.entry-limit.spec.ts` (277 lines). That file has its own small TestBed setup and a local `makeUsage` fixture.
+   - **Cleanup in `cv-builder.spec.ts` (now 981 lines):**
+     - Removed the `posthog` import and the `configureUsage` parameter of `setup()`, which nothing used any more.
+     - Replaced the `makeUsage()` factory with a `mockUsage` constant.
+   - **Why not a shared helper:** `tsconfig.app.json` includes every non-`*.spec.ts` file under `src/`, and those files don't have vitest types. A `*.test.ts` helper would be collected as a test suite.
+   - **Verified:**
+     - Both cv-builder spec files pass (78 tests).
+     - Frontend lint and typecheck pass with 0 errors and no new warnings.
+     - Both files are Prettier-formatted.
 
 #### Non-Critical (should fix)
 
@@ -36,7 +45,7 @@ Tests, lint and build were **not** run as part of this review. This is a static 
 | §2 Stats card `used / limit` with fallback to list length | Covered | `dashboard.html:38-46` |
 | §3 Dashboard heading "Current billing period" | Covered | `dashboard.html:95` |
 | §3 CV_BUILDER meter replaces CVs stored meter, PostHog place, render condition | Covered | `dashboard.html:86,107-116`; union updated in `dashboard.ts:243` |
-| §4 Settings heading "Current billing period" | Partial | Text is "Current billing period usage" (`settings.html:180`). The stored-CV row was also restyled, but the spec says "Nothing else changes". See Plan Deviations |
+| §4 Settings heading "Current billing period usage" + stored-CV row restyle | Covered | `settings.html:180,206-217`. The spec and plan were updated in a follow-up to match the implementation |
 | §5 Store: `cvBuilderQuota`, `isAtCvBuilderLimit`, `isCvBuilderBlocked`, loaded state | Covered | `plan-usage.store.ts`; loaded state exposed as `usageStatusState` (per plan) |
 | §6 Create CV disabled, reason tooltip, accessible text, enabled while loading or on error | Covered | `dashboard.html:4-24`, `dashboard.ts:73-82`. While loading, `cvBuilderBlockReason` is `null`, so the button stays enabled |
 | §7 Builder create mode: reload on entry, loading / blocked / allowed / error states | Covered | `cv-builder.ts:196-216`, `cv-builder.html:16-83` |
@@ -50,8 +59,8 @@ Tests, lint and build were **not** run as part of this review. This is a static 
 
 ### Plan Deviations
 
-1. **Settings heading text:** the plan (Step 5) and spec (§4) both require `Current billing period`. The implementation uses `Current billing period usage` (`settings.html:180`), and `settings.spec.ts:242` asserts the new text.
-2. **Settings stored-CV row restyled (outside plan scope):** `settings.html:206-217`. The label changed from "Stored CV documents" to "Total number of stored CV documents". The row also gained `mt-2`, a top border (`border-t-1 border-gray-200`), heading-like label styling and `pt-4`. The plan says "No other changes." This appears to be an intentional product choice (commit `67a17ef`). If so, update the spec to match; if not, revert it.
+1. **[RESOLVED — spec and plan updated]** **Settings heading text:** the plan (Step 5) and spec (§4) both require `Current billing period`. The implementation uses `Current billing period usage` (`settings.html:180`), and `settings.spec.ts:242` asserts the new text.
+2. **[RESOLVED — spec and plan updated]** **Settings stored-CV row restyled (outside plan scope):** `settings.html:206-217`. The label changed from "Stored CV documents" to "Total number of stored CV documents". The row also gained `mt-2`, a top border (`border-t-1 border-gray-200`), heading-like label styling and `pt-4`. The plan says "No other changes." This appears to be an intentional product choice (commit `67a17ef`). If so, update the spec to match; if not, revert it.
 3. **Dashboard tooltip binding:** the plan says `[tabindex]` and an `@if`-rendered sr-only span tied to `isCvBuilderBlocked()`. The implementation drives the tabindex, `aria-describedby` and sr-only span from `createCvBlockedMessage()`, and adds `[tooltipDisabled]`. The behaviour is the same because both values come from `cvBuilderBlockReason`.
 4. **Exported type:** `CvBuilderBlockReason` is exported from `plan-usage.store.ts` and used by the builder's `blockReason` signal. The plan wrote the inline union instead. This is a cleaner equivalent.
 
@@ -68,4 +77,5 @@ Tests, lint and build were **not** run as part of this review. This is a static 
 
 ### Recommendation
 
+- **Update (follow-up):** the critical issue and Non-Critical #1 were fixed in code. Spec §4 and plan Step 5 now record the settings heading "Current billing period usage" and the restyled stored-CV row. Non-Critical #2 (manually check that the disabled button's `routerLink` host can't navigate) and #3 (the panel mixes the entry snapshot with live store values) are still open, but neither blocks a merge. **Merge as-is.**
 - **Fix critical issues before merge.** Split `cv-builder.spec.ts` below 1000 lines. Then either align the settings heading with the spec or update the spec to record the "Current billing period usage" wording and the restyled stored-CV row.
