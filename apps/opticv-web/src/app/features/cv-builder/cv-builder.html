@@ -21,13 +21,12 @@
 } @else if (entryLimitCheck() === 'blocked') {
 <div class="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-12">
   <h1 class="builder-heading">Create CV</h1>
-  @if (blockReason() === 'CV_BUILDER') { @if (planUsageStore.cvBuilderQuota();
-  as quota) {
+  @if (limitBlock(); as block) { @if (block.reason === 'CV_BUILDER') {
   <app-usage-meter
     label="CVs built"
-    [used]="quota.used"
-    [limit]="quota.limit"
-    [resetsAt]="quota.resetsAt"
+    [used]="block.quota.used"
+    [limit]="block.quota.limit"
+    [resetsAt]="block.quota.resetsAt"
     [resetLabel]="planUsageStore.resetLabel()"
     [canUpgrade]="planUsageStore.canUpgrade()"
     (upgradeClicked)="onUpgradeClicked()"
@@ -38,17 +37,17 @@
   >
     <i class="pi pi-info-circle mt-0.5 text-primary" aria-hidden="true"></i>
     <p>
-      You've reached your limit of <strong>{{ quota.limit }}</strong> CVs built
-      in the current billing period. @if (quota.resetsAt) { Your limit resets on
-      {{ quota.resetsAt | date: 'mediumDate' }}. } @if
+      You've reached your limit of <strong>{{ block.quota.limit }}</strong> CVs
+      built in the current billing period. @if (block.quota.resetsAt) { Your
+      limit resets on {{ block.quota.resetsAt | date: 'mediumDate' }}. } @if
       (planUsageStore.canUpgrade()) { Upgrade your plan to build more. }
     </p>
   </div>
-  } } @else { @if (planUsageStore.storedCvs(); as cvs) {
+  } @else {
   <app-usage-meter
     label="CVs stored"
-    [used]="cvs.used"
-    [limit]="cvs.limit"
+    [used]="block.storedCvs.used"
+    [limit]="block.storedCvs.limit"
     [canUpgrade]="planUsageStore.canUpgrade()"
     (upgradeClicked)="onUpgradeClicked()"
   />
@@ -58,9 +57,10 @@
   >
     <i class="pi pi-info-circle mt-0.5 text-primary" aria-hidden="true"></i>
     <p>
-      You've reached your limit of <strong>{{ cvs.limit }}</strong> stored CVs.
-      Delete a CV from your dashboard @if (planUsageStore.canUpgrade()) { or
-      upgrade your plan } to create a new one.
+      You've reached your limit of
+      <strong>{{ block.storedCvs.limit }}</strong> stored CVs. Delete a CV from
+      your dashboard @if (planUsageStore.canUpgrade()) { or upgrade your plan }
+      to create a new one.
     </p>
   </div>
   } }

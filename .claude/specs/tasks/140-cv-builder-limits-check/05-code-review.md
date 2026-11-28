@@ -35,7 +35,14 @@ Tests, lint and build were **not** run as part of this review. This is a static 
    - **Verified:** all 49 dashboard tests pass. Frontend lint and typecheck pass (0 errors). The changed files are Prettier-formatted.
    - A manual screen-reader check (NVDA or VoiceOver) is still recommended.
 2. `apps/opticv-web/src/app/features/dashboard/dashboard.html:14-21`: `routerLink` is on the `<p-button>` host element, not on the inner `<button>`. A disabled inner button blocks clicks on itself. Any host area outside the inner button could still trigger `RouterLink` navigation. Please confirm this manually. The impact is low because the builder entry check and the backend still enforce the limit.
-3. `apps/opticv-web/src/app/features/cv-builder/cv-builder.html:23-83`: the panel branch is chosen from the `blockReason()` snapshot, but the meter and text inside it read live store values (`planUsageStore.cvBuilderQuota()`, `planUsageStore.storedCvs()`). If a later reload leaves these `null`, the panel keeps its heading and buttons but loses the meter and message.
+3. **[RESOLVED — follow-up]** `apps/opticv-web/src/app/features/cv-builder/cv-builder.html:23-83`: the panel picked its branch from the `blockReason()` snapshot, but its meter and text read live store values. A later reload could leave the panel with its heading and buttons but no meter or message.
+   - **Fix applied in `cv-builder.ts`:**
+     - The entry decision now records a discriminated-union snapshot, `limitBlock` (`{ reason: 'CV_BUILDER'; quota } | { reason: 'STORED_CVS'; storedCvs }`), built by `captureLimitBlock()`.
+     - `blockReason` is now a `computed` derived from that snapshot.
+     - The `CvBuilderBlockReason` import is no longer needed and was removed.
+   - **Fix applied in `cv-builder.html`:** the panel renders entirely from `limitBlock()` and no longer reads `cvBuilderQuota()` or `storedCvs()`. `resetLabel()` and `canUpgrade()` still come live from the store, because they depend on the user's profile, not on usage.
+   - **Tests:** two new tests in `cv-builder.entry-limit.spec.ts` check that the panel keeps its figures after usage is cleared or changed once the decision is made.
+   - **Verified:** both cv-builder spec files pass (80 tests). Lint and typecheck pass. The Angular compile, including template type-checking, completed without errors.
 
 ### Specification Coverage
 
@@ -77,5 +84,5 @@ Tests, lint and build were **not** run as part of this review. This is a static 
 
 ### Recommendation
 
-- **Update (follow-up):** the critical issue and Non-Critical #1 were fixed in code. Spec §4 and plan Step 5 now record the settings heading "Current billing period usage" and the restyled stored-CV row. Non-Critical #2 (manually check that the disabled button's `routerLink` host can't navigate) and #3 (the panel mixes the entry snapshot with live store values) are still open, but neither blocks a merge. **Merge as-is.**
+- **Update (follow-up):** the critical issue and Non-Critical #1 were fixed in code. Spec §4 and plan Step 5 now record the settings heading "Current billing period usage" and the restyled stored-CV row. Non-Critical #3 was fixed in a later follow-up. Non-Critical #2 (manually check that the disabled button's `routerLink` host can't navigate) is still open, but it does not block a merge. **Merge as-is.**
 - **Fix critical issues before merge.** Split `cv-builder.spec.ts` below 1000 lines. Then either align the settings heading with the spec or update the spec to record the "Current billing period usage" wording and the restyled stored-CV row.

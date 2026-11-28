@@ -30,14 +30,13 @@ import {
   type CvLanguage,
   type CvProject,
   type CvStructuredData,
+  type QuotaStatus,
+  type UsageStatus,
 } from '@opticv/datatypes';
 import { CvApiService } from '../../core/services/cv-api.service';
 import { CvStore } from '../../core/stores/cv.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
-import {
-  PlanUsageStore,
-  type CvBuilderBlockReason,
-} from '../../core/stores/plan-usage.store';
+import { PlanUsageStore } from '../../core/stores/plan-usage.store';
 import { UsageMeter } from '../../shared/usage-meter/usage-meter';
 import { SectionCard } from '../cv-optimization/components/section-card/section-card';
 import { CvA4Preview } from '../cv-optimization/components/cv-a4-preview/cv-a4-preview';
@@ -67,6 +66,10 @@ const EMPTY_CONTACT: CvContactInfo = {
   linkedin: null,
   website: null,
 };
+
+type EntryLimitBlock =
+  | { reason: 'CV_BUILDER'; quota: QuotaStatus }
+  | { reason: 'STORED_CVS'; storedCvs: UsageStatus['storedCvs'] };
 
 @Component({
   selector: 'app-cv-builder',
@@ -153,7 +156,12 @@ export class CvBuilder implements HasUnsavedChanges {
   readonly entryLimitCheck = signal<'checking' | 'allowed' | 'blocked'>(
     'allowed',
   );
-  readonly blockReason = signal<CvBuilderBlockReason | null>(null);
+  /**
+   * Usage captured when the entry decision is made. The limit panel renders
+   * from this snapshot so later usage reloads cannot empty or change it.
+   */
+  readonly limitBlock = signal<EntryLimitBlock | null>(null);
+  readonly blockReason = computed(() => this.limitBlock()?.reason ?? null);
 
   readonly skills = computed<string[]>(() =>
     this.skillsText()
@@ -197,9 +205,9 @@ export class CvBuilder implements HasUnsavedChanges {
       if (this.entryLimitCheck() !== 'checking') return;
       const status = this.planUsageStore.usageStatusState();
       if (status === 'resolved') {
-        const reason = this.planUsageStore.cvBuilderBlockReason();
-        this.blockReason.set(reason);
-        this.entryLimitCheck.set(reason ? 'blocked' : 'allowed');
+        const block = this.captureLimitBlock();
+        this.limitBlock.set(block);
+        this.entryLimitCheck.set(block ? 'blocked' : 'allowed');
       } else if (status === 'error') {
         this.entryLimitCheck.set('allowed');
       }
@@ -213,6 +221,19 @@ export class CvBuilder implements HasUnsavedChanges {
       this.markAsSaved();
       this.entryLimitCheck.set('checking');
       this.planUsageStore.reload();
+    }
+  }
+
+  private captureLimitBlock(): EntryLimitBlock | null {
+    const quota = this.planUsageStore.cvBuilderQuota();
+    const storedCvs = this.planUsageStore.storedCvs();
+    switch (this.planUsageStore.cvBuilderBlockReason()) {
+      case 'CV_BUILDER':
+        return quota ? { reason: 'CV_BUILDER', quota } : null;
+      case 'STORED_CVS':
+        return storedCvs ? { reason: 'STORED_CVS', storedCvs } : null;
+      default:
+        return null;
     }
   }
 

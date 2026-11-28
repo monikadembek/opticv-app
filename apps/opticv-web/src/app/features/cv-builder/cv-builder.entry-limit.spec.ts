@@ -252,6 +252,29 @@ describe('CvBuilder entry limit check', () => {
     expect(component.entryLimitCheck()).toBe('blocked');
   });
 
+  it('keeps the CV builder panel content when usage is cleared after the decision', () => {
+    setup(null, () => setUsage(makeUsage(5), 'resolved'));
+
+    setUsage(null, 'reloading');
+    fixture.detectChanges();
+
+    expect(component.entryLimitCheck()).toBe('blocked');
+    expect(text()).toContain('5 of 5 CVs built');
+    expect(text()).toContain('CVs built in the current billing period.');
+    expect(text()).toContain('Your limit resets on Dec 1, 2026.');
+  });
+
+  it('keeps the stored CV panel figures when usage changes after the decision', () => {
+    setup(null, () => setUsage(makeUsage(1, 30), 'resolved'));
+
+    setUsage(makeUsage(1, 12), 'resolved');
+    fixture.detectChanges();
+
+    expect(component.blockReason()).toBe('STORED_CVS');
+    expect(text()).toContain('30 of 30 CVs stored');
+    expect(text()).toContain('Delete a CV from your dashboard');
+  });
+
   it('tracks the View plans click', () => {
     const captureSpy = vi.spyOn(posthog, 'capture');
     setup(null, () => setUsage(makeUsage(5), 'resolved'));
