@@ -18,21 +18,25 @@ Everything downstream already works on `CvStructuredData` and needs no changes:
 
 **Scope: one reusable form, two entry points.**
 A single structured-data form component powers both:
+
 1. "Create CV from scratch" — blank form → new `CvDocument` with no underlying file.
 2. "Edit CV" — pre-filled from an existing `structuredData` (uploaded + AI-extracted) → lets users correct bad extractions.
 
 **Tier limits: separate from `maxStoredCvs`.**
 Builder-created/edited CVs do **not** count against the existing `maxStoredCvs` cap or reuse `allowedTemplates` gating as-is — they get their own limit. Still to decide when scoping the implementation task:
+
 - Quota-style (like `LimitedFeature` — resets monthly), vs.
 - Cap-style (like `maxStoredCvs` — a storage ceiling, doesn't reset).
-This choice determines whether gating happens at creation time (cap) or at usage/period time (quota).
+  This choice determines whether gating happens at creation time (cap) or at usage/period time (quota).
 
 ## Proposed feature outline
 
 ### Data model
+
 No new tables. A builder-created CV is a `CvDocument` row with `structuredData` populated directly; no underlying file (`storageKey`/`fileName` need to become nullable or get a sentinel value); `parseStatus`/`extractionStatus` marked not-applicable/complete.
 
 ### UI
+
 Multi-section form, accordion-based (same pattern as `cv-optimization`), with a live A4 preview alongside it via the existing `CvA4Preview` component. Sections, mirroring `CvStructuredData`:
 
 - Contact info
@@ -44,16 +48,20 @@ Multi-section form, accordion-based (same pattern as `cv-optimization`), with a 
 - GDPR clause (reuse existing checkbox logic from task #104)
 
 ### Entry points
+
 1. Dashboard → "Create CV" → blank form → save → new `CvDocument`.
 2. Dashboard/CV list → "Edit" on an existing CV → form pre-filled from `structuredData` → save → `PATCH` updates the same `CvDocument`.
 
 ### Backend additions
+
 - `POST /cv/manual` (or similar) — create a `CvDocument` from a `CvStructuredData` payload, gated by the new builder limit.
 - `PATCH /cv/:id/structured-data` — save edits (autosave-friendly, matches the pattern already used in task #28).
 - New tier limit field (e.g. `maxBuilderCvs` or a new `CV_BUILDER` entry in `LimitedFeature`) + gating logic.
 
 ### Payoff
+
 Once saved, a builder CV flows straight into the existing optimization pipeline unchanged. Also directly addresses:
+
 - Task #64 — users who land on the app with no CV and don't know what to do next.
 - Task #74 — bad AI extraction from CVs with columns/tables/graphics; the builder becomes the fix-up path.
 
