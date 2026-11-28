@@ -2263,7 +2263,7 @@ Don't implement the compliance section in the export dialog, as we already have 
 
 ## 140. Check CV_BUILDER limit before creating new cv in the app, changes in TIER_LIMITS and displayed stats
 
-**status: in progress**
+**status: done**
 **time: 28.11.2026**
 
 1. Change maxStoredCvs values in Basic plan to 30 and in Pro plan to 50.
