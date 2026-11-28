@@ -17,6 +17,14 @@ import { CvStore } from '../../core/stores/cv.store';
 import { Supabase } from '../../core/auth/services/supabase';
 import { PlanUsageStore } from '../../core/stores/plan-usage.store';
 
+const mockCvBuilderQuota: QuotaStatus = {
+  feature: 'CV_BUILDER',
+  used: 1,
+  limit: 5,
+  remaining: 4,
+  resetsAt: '2026-12-01T12:00:00.000Z',
+};
+
 const mockOptimizationQuota: QuotaStatus = {
   feature: 'CV_OPTIMIZATION',
   used: 8,
@@ -29,6 +37,9 @@ function createPlanUsageStoreMock() {
   return {
     optimizationQuota: signal<QuotaStatus | null>(null),
     storedCvs: signal<{ used: number; limit: number } | null>(null),
+    cvBuilderQuota: signal<QuotaStatus | null>(null),
+    cvBuilderBlockReason: signal<'CV_BUILDER' | 'STORED_CVS' | null>(null),
+    isCvBuilderBlocked: signal(false),
     canUpgrade: signal(true),
     resetLabel: signal('Resets'),
     reload: vi.fn(),
@@ -562,10 +573,23 @@ describe('Dashboard', () => {
   });
 
   describe('stats', () => {
-    it('shows the number of stored CVs', () => {
-      expect(fixture.nativeElement.textContent).toContain(
-        `${mockCvFiles.length}`,
+    const storedCvsCard = () =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.pi-file')
+        ?.closest('div.flex-1') as HTMLElement | null;
+
+    it('shows the number of stored CVs while usage is not loaded', () => {
+      expect(storedCvsCard()?.textContent).toContain(
+        `${component.cvStore.cvList().length}`,
       );
+      expect(storedCvsCard()?.textContent).not.toContain('/');
+    });
+
+    it('shows stored CVs against the plan limit when usage is loaded', () => {
+      planUsageStore.storedCvs.set({ used: 3, limit: 30 });
+      fixture.detectChanges();
+
+      expect(storedCvsCard()?.textContent).toContain('3 / 30');
     });
 
     it('shows the number of optimizations', () => {
@@ -579,6 +603,60 @@ describe('Dashboard', () => {
     });
   });
 
+  describe('Create CV button', () => {
+    const createButton = () =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        'p-button[routerLink="/cv-builder"] button',
+      ) as HTMLButtonElement | null;
+    const blockedReason = () =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '#create-cv-blocked-reason',
+      );
+
+    it('is enabled when no limit is reached', () => {
+      expect(createButton()?.disabled).toBe(false);
+      expect(blockedReason()).toBeNull();
+    });
+
+    it('is disabled with a CV builder reason when the quota is reached', () => {
+      planUsageStore.cvBuilderBlockReason.set('CV_BUILDER');
+      planUsageStore.isCvBuilderBlocked.set(true);
+      fixture.detectChanges();
+
+      expect(createButton()?.disabled).toBe(true);
+      expect(blockedReason()?.textContent).toContain(
+        "You've reached your CV builder limit for this billing period.",
+      );
+    });
+
+    it('is disabled with a stored CVs reason when the stored CV limit is reached', () => {
+      planUsageStore.cvBuilderBlockReason.set('STORED_CVS');
+      planUsageStore.isCvBuilderBlocked.set(true);
+      fixture.detectChanges();
+
+      expect(createButton()?.disabled).toBe(true);
+      expect(blockedReason()?.textContent).toContain(
+        "You've reached your limit of stored CVs. Delete a CV to create a new one.",
+      );
+    });
+
+    it('links the focusable wrapper to the reason only while blocked', () => {
+      const wrapper = () =>
+        createButton()?.closest('span[aria-describedby], span[ptooltip]') ??
+        null;
+      expect(wrapper()?.getAttribute('aria-describedby') ?? null).toBeNull();
+
+      planUsageStore.cvBuilderBlockReason.set('CV_BUILDER');
+      planUsageStore.isCvBuilderBlocked.set(true);
+      fixture.detectChanges();
+
+      expect(wrapper()?.getAttribute('aria-describedby')).toBe(
+        'create-cv-blocked-reason',
+      );
+      expect(wrapper()?.getAttribute('tabindex')).toBe('0');
+    });
+  });
+
   describe('usage panel', () => {
     const usageSection = () =>
       fixture.nativeElement.querySelector('section[aria-label="Usage"]');
@@ -587,33 +665,35 @@ describe('Dashboard', () => {
       expect(usageSection()).toBeNull();
     });
 
-    it('shows optimization and stored CV usage', () => {
+    it('shows optimization and CV builder usage', () => {
       planUsageStore.optimizationQuota.set(mockOptimizationQuota);
-      planUsageStore.storedCvs.set({ used: 1, limit: 5 });
+      planUsageStore.cvBuilderQuota.set(mockCvBuilderQuota);
       fixture.detectChanges();
 
       const text = usageSection()?.textContent ?? '';
-      expect(text).toContain('Usage this month');
+      expect(text).toContain('Current billing period');
+      expect(text).not.toContain('Usage this month');
       expect(text).toContain('8 of 10 optimizations used');
       expect(text).toContain('Resets Dec 1, 2026');
-      expect(text).toContain('1 of 5 CVs stored');
+      expect(text).toContain('1 of 5 CVs built');
+      expect(text).not.toContain('CVs stored');
       expect(usageSection()?.querySelectorAll('app-usage-meter').length).toBe(
         2,
       );
     });
 
-    it('shows only stored CV usage when the optimization quota is missing', () => {
-      planUsageStore.storedCvs.set({ used: 1, limit: 5 });
+    it('shows only CV builder usage when the optimization quota is missing', () => {
+      planUsageStore.cvBuilderQuota.set(mockCvBuilderQuota);
       fixture.detectChanges();
 
       const text = usageSection()?.textContent ?? '';
       expect(text).not.toContain('optimizations used');
-      expect(text).toContain('1 of 5 CVs stored');
+      expect(text).toContain('1 of 5 CVs built');
     });
 
     it('shows an upgrade link only for meters near the limit', () => {
       planUsageStore.optimizationQuota.set(mockOptimizationQuota);
-      planUsageStore.storedCvs.set({ used: 1, limit: 5 });
+      planUsageStore.cvBuilderQuota.set(mockCvBuilderQuota);
       fixture.detectChanges();
 
       expect(
@@ -625,11 +705,11 @@ describe('Dashboard', () => {
     it('tracks upgrade clicks', () => {
       const captureSpy = vi.spyOn(posthog, 'capture');
 
-      component.onUpgradeClicked('usage_meter_cvs');
+      component.onUpgradeClicked('usage_meter_cv_builder');
 
       expect(captureSpy).toHaveBeenCalledWith('upgrade_cta_clicked', {
         page: 'dashboard',
-        place: 'usage_meter_cvs',
+        place: 'usage_meter_cv_builder',
       });
     });
   });

@@ -1,13 +1,27 @@
 <div class="container mx-auto p-6">
   <div class="flex items-center justify-between mb-6">
     <h1 class="text-2xl font-bold">Dashboard</h1>
-    <p-button
-      label="Create CV"
-      icon="pi pi-plus"
-      size="small"
-      routerLink="/cv-builder"
-      ariaLabel="Create a CV from scratch"
-    />
+    <span
+      [pTooltip]="createCvBlockedMessage() ?? ''"
+      [tooltipDisabled]="!createCvBlockedMessage()"
+      tooltipPosition="bottom"
+      [attr.tabindex]="createCvBlockedMessage() ? 0 : null"
+      [attr.aria-describedby]="
+        createCvBlockedMessage() ? 'create-cv-blocked-reason' : null
+      "
+    >
+      <p-button
+        label="Create CV"
+        icon="pi pi-plus"
+        size="small"
+        routerLink="/cv-builder"
+        ariaLabel="Create a CV from scratch"
+        [disabled]="planUsageStore.isCvBuilderBlocked()"
+      />
+    </span>
+    @if (createCvBlockedMessage(); as message) {
+    <span id="create-cv-blocked-reason" class="sr-only">{{ message }}</span>
+    }
   </div>
 
   <div class="flex flex-col md:flex-row gap-4 mb-8">
@@ -21,9 +35,15 @@
       </span>
 
       <div class="flex flex-col">
+        @if (planUsageStore.storedCvs(); as cvs) {
+        <span class="font-bold text-xl font-(family-name:--font-heading)"
+          >{{ cvs.used }} / {{ cvs.limit }}</span
+        >
+        } @else {
         <span class="font-bold text-xl font-(family-name:--font-heading)"
           >{{ cvStore.cvList().length }}</span
         >
+        }
         <span class="text-sm text-surface-400">CV's stored</span>
       </div>
     </div>
@@ -63,7 +83,8 @@
       </div>
     </div>
 
-    @if (planUsageStore.optimizationQuota() || planUsageStore.storedCvs()) {
+    @if (planUsageStore.optimizationQuota() || planUsageStore.cvBuilderQuota())
+    {
     <section
       class="flex-3 flex flex-col gap-4 rounded-lg border border-(--border-subtle) p-4"
       aria-label="Usage"
@@ -71,7 +92,7 @@
       <h2
         class="text-sm font-semibold uppercase tracking-wide text-surface-500"
       >
-        Usage this month
+        Current billing period
       </h2>
       @if (planUsageStore.optimizationQuota(); as quota) {
       <app-usage-meter
@@ -83,13 +104,15 @@
         [canUpgrade]="planUsageStore.canUpgrade()"
         (upgradeClicked)="onUpgradeClicked('usage_meter_optimizations')"
       />
-      } @if (planUsageStore.storedCvs(); as cvs) {
+      } @if (planUsageStore.cvBuilderQuota(); as builderQuota) {
       <app-usage-meter
-        label="CVs stored"
-        [used]="cvs.used"
-        [limit]="cvs.limit"
+        label="CVs built"
+        [used]="builderQuota.used"
+        [limit]="builderQuota.limit"
+        [resetsAt]="builderQuota.resetsAt"
+        [resetLabel]="planUsageStore.resetLabel()"
         [canUpgrade]="planUsageStore.canUpgrade()"
-        (upgradeClicked)="onUpgradeClicked('usage_meter_cvs')"
+        (upgradeClicked)="onUpgradeClicked('usage_meter_cv_builder')"
       />
       }
     </section>
