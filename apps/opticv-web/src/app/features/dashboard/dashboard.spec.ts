@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Tooltip } from 'primeng/tooltip';
 import posthog from 'posthog-js';
 import { provideRouter } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -654,6 +656,29 @@ describe('Dashboard', () => {
         'create-cv-blocked-reason',
       );
       expect(wrapper()?.getAttribute('tabindex')).toBe('0');
+      expect(wrapper()?.getAttribute('role')).toBe('group');
+      expect(wrapper()?.getAttribute('aria-label')).toBe(
+        'Create CV (unavailable)',
+      );
+    });
+
+    it('shows the tooltip on wrapper focus and hides it on blur', () => {
+      planUsageStore.cvBuilderBlockReason.set('CV_BUILDER');
+      planUsageStore.isCvBuilderBlocked.set(true);
+      fixture.detectChanges();
+
+      const tooltip = fixture.debugElement
+        .query(By.directive(Tooltip))
+        .injector.get(Tooltip);
+      const activate = vi.spyOn(tooltip, 'activate');
+      const deactivate = vi.spyOn(tooltip, 'deactivate');
+      const wrapper = createButton()?.closest('span[aria-describedby]');
+
+      wrapper?.dispatchEvent(new FocusEvent('focus'));
+      expect(activate).toHaveBeenCalledTimes(1);
+
+      wrapper?.dispatchEvent(new FocusEvent('blur'));
+      expect(deactivate).toHaveBeenCalledTimes(1);
     });
   });
 

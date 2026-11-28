@@ -8,11 +8,12 @@ import {
   OnInit,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
-import { TooltipModule } from 'primeng/tooltip';
+import { Tooltip, TooltipModule } from 'primeng/tooltip';
 import { CvFileList } from './components/cv-file-list/cv-file-list';
 import { OptimizationList } from './components/optimization-list/optimization-list';
 import { CvStore } from '../../core/stores/cv.store';
@@ -80,6 +81,20 @@ export class Dashboard implements OnInit {
         return null;
     }
   });
+
+  private readonly createCvTooltip = viewChild(Tooltip);
+
+  /**
+   * PrimeNG only binds focus listeners to an inner `.p-component` (here the
+   * disabled button), so the focusable wrapper drives the tooltip manually.
+   */
+  showCreateCvTooltip(): void {
+    this.createCvTooltip()?.activate();
+  }
+
+  hideCreateCvTooltip(): void {
+    this.createCvTooltip()?.deactivate();
+  }
 
   readonly renameTarget = signal<CvDocumentListItem | null>(null);
   readonly renaming = signal(false);

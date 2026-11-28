@@ -6,9 +6,15 @@
       [tooltipDisabled]="!createCvBlockedMessage()"
       tooltipPosition="bottom"
       [attr.tabindex]="createCvBlockedMessage() ? 0 : null"
+      [attr.role]="createCvBlockedMessage() ? 'group' : null"
+      [attr.aria-label]="
+        createCvBlockedMessage() ? 'Create CV (unavailable)' : null
+      "
       [attr.aria-describedby]="
         createCvBlockedMessage() ? 'create-cv-blocked-reason' : null
       "
+      (focus)="showCreateCvTooltip()"
+      (blur)="hideCreateCvTooltip()"
     >
       <p-button
         label="Create CV"
