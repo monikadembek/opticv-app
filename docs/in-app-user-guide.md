@@ -21,6 +21,7 @@ Five approaches were considered:
 ## Context
 
 The user selected three complementary pieces to build:
+
 1. A **welcome modal** shown once on first login, explaining the 3-step process.
 2. A **persistent help icon** in the header that reopens the welcome modal / guide on demand.
 3. A **guided tour** specific to the cv-optimization page, highlighting its key areas step by step.
@@ -72,6 +73,7 @@ In `apps/opticv-web/src/app/app.ts`, extend the existing login-effect (the one t
 ### 4. Help icon in header (reopen on demand)
 
 In `top-header.ts`/`.html`:
+
 - Add a `p-button` with `icon="pi pi-question-circle"`, `text`, `rounded`, `severity="secondary"` in the `#end` template, before/after the avatar, shown only when `isLoggedIn()`.
 - Add an `output<void>() openGuide` (or inject `UserGuideStore` directly in `TopHeader` since it's a global singleton store — simpler than threading an output through `App`). Clicking it calls `userGuideStore.openWelcomeModal()`, reopening the same modal from step 2 (which is always mounted in `app.html`).
 
@@ -81,7 +83,11 @@ New: `apps/opticv-web/src/app/features/cv-optimization/components/guided-tour/gu
 
 - A small step-config array local to this component:
   ```ts
-  interface TourStep { targetSelector: string; title: string; body: string; }
+  interface TourStep {
+    targetSelector: string;
+    title: string;
+    body: string;
+  }
   ```
   Targets reuse existing DOM hooks already in `cv-optimization.html`: `#section-JOB_POSTING`, `#section-RESUME_AUTOPSY`, `#section-KEYWORD_GAP`, `#section-BULLET_UPGRADE`, the sidebar (`app-optim-sidebar` — add one `#tour-sidebar` template ref if no stable id exists), and the export footer (`app-export-footer` — same).
 - Rendering approach: on each step, compute the target element's `getBoundingClientRect()`, position a highlighted outline (CSS `box-shadow` ring, `position: fixed`, `pointer-events: none`) plus a small popover card (`title` + `body` + Next/Back/Skip buttons) near it — a lightweight hand-rolled version of the spotlight pattern, no new dependency. Recompute position on window resize/scroll while active (`host: {}` object per project conventions, not `@HostListener`).
@@ -102,16 +108,19 @@ Following the existing `posthog.capture(...)` convention used throughout `cv-opt
 - Extend `top-header.spec.ts` for the new help button's visibility gating on `isLoggedIn`.
 
 ## Files to create
+
 - `apps/opticv-web/src/app/core/stores/user-guide.store.ts` (+ spec)
 - `apps/opticv-web/src/app/shared/welcome-guide-modal/welcome-guide-modal.{ts,html,css,spec.ts}`
 - `apps/opticv-web/src/app/features/cv-optimization/components/guided-tour/guided-tour.{ts,html,css,spec.ts}`
 
 ## Files to modify
+
 - `apps/opticv-web/src/app/app.ts` / `app.html` — trigger welcome modal on first login, mount modal
 - `apps/opticv-web/src/app/layout/top-header/top-header.ts` / `.html` — help icon button
 - `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.ts` / `.html` — mount `<app-guided-tour>`, "Take the tour" entry point, wire collapse-before-show
 
 ## Verification
+
 - `npm exec nx serve opticv-web`, sign in with a fresh browser profile (or clear `localStorage`) → confirm welcome modal appears once, "Got it" dismisses it and it doesn't reappear on refresh/re-login.
 - Click the header help icon while logged in → confirm modal reopens.
 - From the modal (or "Take the tour" link) on `/cv-optimization` → confirm each tour step scrolls to and highlights the right section, expands collapsed sections as needed, and Skip/End work.

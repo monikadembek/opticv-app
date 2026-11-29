@@ -4,7 +4,9 @@ import { UpdateDisplayNameDto } from './update-display-name.dto';
 
 describe('UpdateDisplayNameDto', () => {
   it('passes validation for a normal display name', async () => {
-    const dto = plainToInstance(UpdateDisplayNameDto, { displayName: 'Jane Doe' });
+    const dto = plainToInstance(UpdateDisplayNameDto, {
+      displayName: 'Jane Doe',
+    });
 
     const errors = await validate(dto);
 

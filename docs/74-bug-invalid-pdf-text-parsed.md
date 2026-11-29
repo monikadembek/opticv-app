@@ -12,6 +12,7 @@ The problem: `pdf-parse` reads text in the PDF's internal content-stream order, 
 The `openai` SDK is already at v6.37 in this repo but only `chat.completions.create()` with plain-text messages is used anywhere. Nothing currently uploads a file or sends a PDF as multimodal content, even though the SDK supports it. Bypassing `pdf-parse` for PDFs and sending the file itself to the model removes the broken intermediate step and lets the model use its own (layout-aware) PDF reading, which handles columns/graphics correctly.
 
 **Decisions from clarification with the user:**
+
 - PDFs always go straight to the model (no `pdf-parse` fallback/hybrid logic) — DOCX keeps using `mammoth` since it doesn't have this column-ordering failure mode.
 - `parsedText` is no longer populated for PDFs at upload time. The PDF file is fetched from R2 and sent to the model at `/extract` time; `structuredData` is stored as today.
 
@@ -20,10 +21,12 @@ The `openai` SDK is already at v6.37 in this repo but only `chat.completions.cre
 ### 1. Upload flow — stop parsing PDFs with `pdf-parse`
 
 `CvParserService.parse()` (`apps/opticv-be/src/app/cv/services/cv-parser.service.ts`):
+
 - For `application/pdf`, stop calling `pdf-parse`. Either remove the PDF branch from `CvParserService` entirely (if DOCX is the only thing it should still handle) or have it return `null`/skip, depending on how `CvService.uploadCv` is restructured (see next point). Given `mammoth` still needs this service for DOCX, keep the class but drop the PDF branch and the `pdf-parse` import/dependency.
 - Remove `pdf-parse` from `package.json` once nothing references it.
 
 `CvService.uploadCv()` (`apps/opticv-be/src/app/cv/cv.service.ts:38-129`):
+
 - For PDF uploads: skip the parse step entirely. Store the `CvDocument` with `parsedText: null` and `parseStatus: 'COMPLETED'` (parsing PDFs is no longer a concept — the upload succeeded, that's all that's tracked) immediately after the R2 upload, without invoking `CvParserService`.
 - For DOCX uploads: keep the existing `CvParserService.parse()` call and behavior unchanged (mammoth, try/catch, cleanup-on-failure).
 - This means the parse-failure cleanup path (lines 78-99) only applies to DOCX going forward.
@@ -35,6 +38,7 @@ The `openai` SDK is already at v6.37 in this repo but only `chat.completions.cre
 ### 3. AI extraction — send the PDF file to the model
 
 `OpenAiService` (`apps/opticv-be/src/app/ai/services/openai.service.ts`):
+
 - Add a new method, e.g. `extractCvDataFromFile(buffer: Buffer, fileName: string): Promise<CvStructuredData>`, that sends the PDF as a file input instead of plain text.
 - Use the OpenAI Responses API (`client.responses.create`) with an `input_file` content part (base64-encoded PDF via `file_data`, or upload via `client.files.create` + `file_id` — prefer inline `file_data` to avoid managing/cleaning up uploaded Files API objects for a one-shot extraction) alongside the same instructions used today (reuse `EXTRACTION_SYSTEM_PROMPT` content), requesting JSON output.
 - Keep the same response validation as `extractCvData` (empty-response check, `JSON.parse` try/catch, object-type check) — factor this validation into a shared private helper if it's identical logic, to avoid duplicating it between the text and file methods.
@@ -43,6 +47,7 @@ The `openai` SDK is already at v6.37 in this repo but only `chat.completions.cre
 ### 4. Extraction service — branch on mime type
 
 `CvExtractionService.extractStructuredData()` (`apps/opticv-be/src/app/cv/services/cv-extraction.service.ts`):
+
 - Currently guards on `doc.parsedText` being non-empty (lines 40-44) before calling `openAiService.extractCvData(doc.parsedText)`.
 - Change the guard/branch based on `doc.mimeType`:
   - `application/pdf`: no `parsedText` check; instead fetch the file from R2 via `this.r2.download(doc.storageKey)` and call `this.openAiService.extractCvDataFromFile(buffer, doc.fileName)`.

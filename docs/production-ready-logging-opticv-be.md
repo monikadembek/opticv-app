@@ -17,19 +17,20 @@ The goal is a transparent drop-in replacement: Winston replaces the underlying t
 
 ## Why Logging Matters
 
-| Concern | Impact |
-|---|---|
+| Concern                 | Impact                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
 | Debugging in production | Without structured logs you cannot search for errors by user ID, request path, or error type |
-| Alerting | Error-level log streams feed PagerDuty / Slack alerts |
-| Audit trails | Who called what, when — needed for compliance and security reviews |
-| Performance monitoring | Request duration logs reveal slow endpoints before users complain |
-| Post-incident analysis | Correlation IDs let you reconstruct the full call chain for a single failed request |
+| Alerting                | Error-level log streams feed PagerDuty / Slack alerts                                        |
+| Audit trails            | Who called what, when — needed for compliance and security reviews                           |
+| Performance monitoring  | Request duration logs reveal slow endpoints before users complain                            |
+| Post-incident analysis  | Correlation IDs let you reconstruct the full call chain for a single failed request          |
 
 ---
 
 ## Recommended Approach: nest-winston + DailyRotateFile
 
 **Library stack:**
+
 ```
 nest-winston        — thin NestJS adapter over Winston; keeps the Logger API intact
 winston             — the actual logging engine with structured JSON output
@@ -53,7 +54,10 @@ npm install nest-winston winston winston-daily-rotate-file
 **New file:** `apps/opticv-be/src/logger/winston.logger.ts`
 
 ```typescript
-import { utilities as nestWinstonModuleUtilities, WinstonModule } from 'nest-winston';
+import {
+  utilities as nestWinstonModuleUtilities,
+  WinstonModule,
+} from 'nest-winston';
 import * as winston from 'winston';
 import 'winston-daily-rotate-file';
 
@@ -65,7 +69,10 @@ export function createWinstonLoggerOptions(nodeEnv: string, logLevel: string) {
       ? winston.format.combine(
           winston.format.timestamp(),
           winston.format.ms(),
-          nestWinstonModuleUtilities.format.nestLike('OptiCV', { prettyPrint: true, colors: true }),
+          nestWinstonModuleUtilities.format.nestLike('OptiCV', {
+            prettyPrint: true,
+            colors: true,
+          }),
         )
       : winston.format.combine(
           winston.format.timestamp(),
@@ -84,7 +91,10 @@ export function createWinstonLoggerOptions(nodeEnv: string, logLevel: string) {
           maxSize: '20m',
           maxFiles: '14d',
           level: 'info',
-          format: winston.format.combine(winston.format.timestamp(), winston.format.json()),
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.json(),
+          ),
         }),
         new (winston.transports as any).DailyRotateFile({
           dirname: 'logs',
@@ -94,7 +104,10 @@ export function createWinstonLoggerOptions(nodeEnv: string, logLevel: string) {
           maxSize: '10m',
           maxFiles: '30d',
           level: 'error',
-          format: winston.format.combine(winston.format.timestamp(), winston.format.json()),
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.json(),
+          ),
         }),
       ];
 
@@ -119,10 +132,13 @@ import { HttpLoggingInterceptor } from './logger/http-logging.interceptor';
 
 async function bootstrap() {
   const nodeEnv = process.env.NODE_ENV ?? 'development';
-  const logLevel = process.env.LOG_LEVEL ?? (nodeEnv === 'production' ? 'info' : 'debug');
+  const logLevel =
+    process.env.LOG_LEVEL ?? (nodeEnv === 'production' ? 'info' : 'debug');
 
   const app = await NestFactory.create(AppModule, {
-    logger: WinstonModule.createLogger(createWinstonLoggerOptions(nodeEnv, logLevel)),
+    logger: WinstonModule.createLogger(
+      createWinstonLoggerOptions(nodeEnv, logLevel),
+    ),
   });
 
   // ... existing ConfigService, Swagger, helmet, prefix, pipes, CORS setup unchanged ...
@@ -169,7 +185,13 @@ WinstonModule.forRootAsync({
 Logs `METHOD /path STATUS +Xms` after each response is finalized. Uses `new Logger(...)` so it routes through Winston automatically.
 
 ```typescript
-import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  Logger,
+  NestInterceptor,
+} from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { Request, Response } from 'express';
@@ -186,8 +208,12 @@ export class HttpLoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap({
         next: () => {
-          const status = context.switchToHttp().getResponse<Response>().statusCode;
-          this.logger.log(`${method} ${url} ${status} +${Date.now() - start}ms`);
+          const status = context
+            .switchToHttp()
+            .getResponse<Response>().statusCode;
+          this.logger.log(
+            `${method} ${url} ${status} +${Date.now() - start}ms`,
+          );
         },
         error: () => {
           // Errors are handled and logged by AllExceptionsFilter — avoid double-logging
@@ -210,7 +236,12 @@ Logs exceptions before responding. Preserves the same JSON response shape as Nes
 
 ```typescript
 import {
-  ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger,
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
@@ -230,14 +261,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const response = exception.getResponse();
-      message = typeof response === 'string' ? response : (response as any).message ?? response;
+      message =
+        typeof response === 'string'
+          ? response
+          : ((response as any).message ?? response);
       error = exception.message;
     }
 
     const logMsg = `${req.method} ${req.url} ${status} — ${JSON.stringify(message)}`;
 
     if (status >= 500) {
-      this.logger.error(logMsg, exception instanceof Error ? exception.stack : undefined);
+      this.logger.error(
+        logMsg,
+        exception instanceof Error ? exception.stack : undefined,
+      );
     } else if (status >= 400) {
       this.logger.warn(logMsg);
     }
@@ -291,11 +328,13 @@ LOG_LEVEL: Joi.string()
 ### 10. Update env files
 
 `apps/opticv-be/config/env/development.env` — add:
+
 ```
 LOG_LEVEL=debug
 ```
 
 `apps/opticv-be/config/env/production.env` — add:
+
 ```
 LOG_LEVEL=info
 ```
@@ -303,6 +342,7 @@ LOG_LEVEL=info
 ### 11. Add `logs/` to .gitignore
 
 In `.gitignore` at repo root:
+
 ```
 apps/opticv-be/logs/
 ```
@@ -320,6 +360,7 @@ apps/opticv-be/logs/
 ## Log Output Examples
 
 **Development (pretty-printed):**
+
 ```
 [Nest] LOG [NestApplication] Nest application successfully started +2ms
 [Nest] LOG [HttpLoggingInterceptor] GET /api/cv 200 +45ms
@@ -327,6 +368,7 @@ apps/opticv-be/logs/
 ```
 
 **Production (JSON on stdout):**
+
 ```json
 {"timestamp":"2026-05-27T10:00:00.000Z","level":"info","context":"HttpLoggingInterceptor","message":"GET /api/cv 200 +45ms"}
 {"timestamp":"2026-05-27T10:00:01.000Z","level":"warn","context":"AllExceptionsFilter","message":"GET /api/cv/unknown 404 — \"CV not found\""}
@@ -336,17 +378,17 @@ apps/opticv-be/logs/
 
 ## Files Summary
 
-| Action | File |
-|---|---|
-| **Create** | `apps/opticv-be/src/logger/winston.logger.ts` |
-| **Create** | `apps/opticv-be/src/logger/http-logging.interceptor.ts` |
-| **Create** | `apps/opticv-be/src/logger/all-exceptions.filter.ts` |
-| **Modify** | `apps/opticv-be/src/main.ts` |
-| **Modify** | `apps/opticv-be/src/app/app.module.ts` |
-| **Modify** | `apps/opticv-be/config/configuration.ts` |
-| **Modify** | `apps/opticv-be/config/validation.ts` |
-| **Modify** | `apps/opticv-be/config/env/development.env` |
-| **Modify** | `apps/opticv-be/config/env/production.env` |
+| Action     | File                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| **Create** | `apps/opticv-be/src/logger/winston.logger.ts`                    |
+| **Create** | `apps/opticv-be/src/logger/http-logging.interceptor.ts`          |
+| **Create** | `apps/opticv-be/src/logger/all-exceptions.filter.ts`             |
+| **Modify** | `apps/opticv-be/src/main.ts`                                     |
+| **Modify** | `apps/opticv-be/src/app/app.module.ts`                           |
+| **Modify** | `apps/opticv-be/config/configuration.ts`                         |
+| **Modify** | `apps/opticv-be/config/validation.ts`                            |
+| **Modify** | `apps/opticv-be/config/env/development.env`                      |
+| **Modify** | `apps/opticv-be/config/env/production.env`                       |
 | **Modify** | `apps/opticv-be/src/app/throttler/throttler-exception.filter.ts` |
 
 ---

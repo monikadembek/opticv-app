@@ -36,7 +36,10 @@ describe('rateLimitInterceptor', () => {
     const error = new HttpErrorResponse({ status: 429, url: '/test' });
     await expect(firstValueFrom(run(error))).rejects.toThrow();
     expect(messageService.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'warn', summary: 'Too many requests' }),
+      expect.objectContaining({
+        severity: 'warn',
+        summary: 'Too many requests',
+      }),
     );
   });
 

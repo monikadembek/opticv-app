@@ -13,6 +13,7 @@ This document contains finalized copy for the OptiCV public landing page, in the
 **Purpose:** Hook the visitor in 3 seconds — promise a tailored, ATS-ready CV without effort.
 
 **Copy:**
+
 - Headline: **Land more interviews — one tailored CV at a time.**
 - Subhead: AI rewrites your CV for the exact job you're chasing, so it passes ATS filters and lands on a real recruiter's desk.
 - Body (1 line, under subhead): Upload your CV, paste the job ad, and get an optimized version in under 2 minutes.
@@ -30,11 +31,11 @@ This document contains finalized copy for the OptiCV public landing page, in the
 
 **Copy (3 tiles):**
 
-| # | Stat | Caption |
-|---|------|---------|
-| 1 | **~75%** | of CVs are rejected by ATS software before a human ever reads them. *[verify source]* |
-| 2 | **7 seconds** | is the average time a recruiter spends scanning a CV. *[verify source]* |
-| 3 | **2×** | more interview invites when a CV is tailored to the specific job. *[verify source]* |
+| #   | Stat          | Caption                                                                               |
+| --- | ------------- | ------------------------------------------------------------------------------------- |
+| 1   | **~75%**      | of CVs are rejected by ATS software before a human ever reads them. _[verify source]_ |
+| 2   | **7 seconds** | is the average time a recruiter spends scanning a CV. _[verify source]_               |
+| 3   | **2×**        | more interview invites when a CV is tailored to the specific job. _[verify source]_   |
 
 **Visual notes:** Light yellow band background, 3-column grid on desktop, stacked on mobile. Each tile: big number in emerald, caption below in body font. Replace `[verify source]` with citations before publishing.
 
@@ -101,6 +102,7 @@ In under two minutes you'll have an ATS-friendly CV, a tailored cover letter, an
 **Subhead:** Cancel anytime. No catches.
 
 **Plan: Free**
+
 - **$0 / month**
 - 1 CV optimization per month
 - All core AI features (autopsy, keyword gap, summary rewrites, bullets)
@@ -110,12 +112,13 @@ In under two minutes you'll have an ATS-friendly CV, a tailored cover letter, an
 
 CTA: **Get started — free**
 
-**Plan: Pro** *(recommended badge)*
-- **$9 / month** *[placeholder — confirm pricing]*
+**Plan: Pro** _(recommended badge)_
+
+- **$9 / month** _[placeholder — confirm pricing]_
 - **Unlimited** CV optimizations
 - All premium CV templates
 - Priority AI processing
-- LinkedIn profile rewrite *(coming soon)*
+- LinkedIn profile rewrite _(coming soon)_
 - Everything in Free
 
 CTA: **Go Pro**
@@ -157,6 +160,7 @@ An Applicant Tracking System is the software employers use to filter CVs before 
 **Purpose:** Last-chance conversion for visitors who scrolled all the way down.
 
 **Copy:**
+
 - Headline: **Your next interview is one upload away.**
 - Subhead: Give your CV the edge it deserves — free to try, no credit card.
 - Primary CTA: **Optimize my CV**
@@ -172,9 +176,9 @@ An Applicant Tracking System is the software employers use to filter CVs before 
 **Columns / links:**
 
 - **Product:** Features · Pricing · How it works · Sign in
-- **Company:** About · Contact · Blog *(when ready)*
+- **Company:** About · Contact · Blog _(when ready)_
 - **Legal:** Privacy Policy · Terms of Service · Cookie Policy
-- **Connect:** Email · LinkedIn · GitHub *(if public)*
+- **Connect:** Email · LinkedIn · GitHub _(if public)_
 
 **Bottom row:** `© 2026 OptiCV. Made for job seekers who deserve better odds.`
 

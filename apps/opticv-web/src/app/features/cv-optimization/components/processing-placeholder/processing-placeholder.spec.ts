@@ -22,7 +22,9 @@ describe('ProcessingPlaceholder', () => {
   });
 
   it('displays analyzing text', () => {
-    expect(fixture.nativeElement.textContent).toContain('Analyzing your resume');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Analyzing your resume',
+    );
   });
 
   it('renders three skeleton elements', () => {

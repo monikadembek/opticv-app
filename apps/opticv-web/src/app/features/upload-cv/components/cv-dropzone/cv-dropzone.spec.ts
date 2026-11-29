@@ -34,7 +34,9 @@ describe('CvDropzone', () => {
     fixture = TestBed.createComponent(CvDropzone);
     component = fixture.componentInstance;
     validationErrors = [];
-    component.validationError.subscribe((error) => validationErrors.push(error));
+    component.validationError.subscribe((error) =>
+      validationErrors.push(error),
+    );
     fixture.detectChanges();
   });
 

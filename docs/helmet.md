@@ -6,19 +6,19 @@
 
 ## What headers it sets (13 by default)
 
-| Header | Protects Against |
-|--------|-----------------|
-| `Content-Security-Policy` | XSS, data injection attacks |
-| `Strict-Transport-Security` | MITM attacks by enforcing HTTPS |
-| `X-Content-Type-Options: nosniff` | MIME-type sniffing |
-| `X-Frame-Options` | Clickjacking (iframe embedding) |
-| `Referrer-Policy` | Leaking referrer URLs to third parties |
-| `Permissions-Policy` | Unauthorized use of browser APIs (camera, mic, etc.) |
-| `Cross-Origin-Embedder-Policy` | Cross-origin embedding attacks |
-| `Cross-Origin-Opener-Policy` | Cross-origin window access |
-| `Cross-Origin-Resource-Policy` | Cross-origin resource reads |
-| *(removes)* `X-Powered-By` | Server fingerprinting |
-| ...and a few more | Various browser-level protections |
+| Header                            | Protects Against                                     |
+| --------------------------------- | ---------------------------------------------------- |
+| `Content-Security-Policy`         | XSS, data injection attacks                          |
+| `Strict-Transport-Security`       | MITM attacks by enforcing HTTPS                      |
+| `X-Content-Type-Options: nosniff` | MIME-type sniffing                                   |
+| `X-Frame-Options`                 | Clickjacking (iframe embedding)                      |
+| `Referrer-Policy`                 | Leaking referrer URLs to third parties               |
+| `Permissions-Policy`              | Unauthorized use of browser APIs (camera, mic, etc.) |
+| `Cross-Origin-Embedder-Policy`    | Cross-origin embedding attacks                       |
+| `Cross-Origin-Opener-Policy`      | Cross-origin window access                           |
+| `Cross-Origin-Resource-Policy`    | Cross-origin resource reads                          |
+| _(removes)_ `X-Powered-By`        | Server fingerprinting                                |
+| ...and a few more                 | Various browser-level protections                    |
 
 ---
 
@@ -31,11 +31,13 @@
 2. **The app handles auth tokens** — since Supabase JWTs flow through the API, headers like `Strict-Transport-Security` and `Content-Security-Policy` are directly relevant.
 
 3. **It's trivially easy to add** — NestJS has first-class support:
+
    ```typescript
    import helmet from 'helmet';
    // ...
    app.use(helmet());
    ```
+
    One line in `main.ts`, right before `app.enableCors()`.
 
 4. **It removes `X-Powered-By`** automatically — so attackers can't trivially fingerprint your NestJS/Express stack.
@@ -49,9 +51,11 @@
 The **Content-Security-Policy** header that Helmet sets by default can sometimes conflict with Angular SSR or Swagger UI (since both inject inline scripts). You'd want to test after enabling it and potentially customize the CSP if needed:
 
 ```typescript
-app.use(helmet({
-  contentSecurityPolicy: env === 'production' ? undefined : false, // relax in dev for Swagger
-}));
+app.use(
+  helmet({
+    contentSecurityPolicy: env === 'production' ? undefined : false, // relax in dev for Swagger
+  }),
+);
 ```
 
 ---

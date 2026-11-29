@@ -17,7 +17,7 @@ Tags: browser Chrome 150 / Windows, node v22.16.0, handled: no, mechanism: auto.
 
 ## Explanation
 
-This message is generic Postgres behavior, not the real bug: once any statement inside a transaction fails, Postgres refuses to run any further statements in that same transaction until a `ROLLBACK` happens. So this error is always a *symptom* of an earlier statement in the same transaction failing, with the code continuing to use that transaction handle afterward.
+This message is generic Postgres behavior, not the real bug: once any statement inside a transaction fails, Postgres refuses to run any further statements in that same transaction until a `ROLLBACK` happens. So this error is always a _symptom_ of an earlier statement in the same transaction failing, with the code continuing to use that transaction handle afterward.
 
 ### Where it happens
 

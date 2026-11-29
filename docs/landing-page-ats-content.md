@@ -13,6 +13,7 @@ This document contains finalized copy for the OptiCV public **ATS page** — an 
 **Purpose:** Name the invisible gatekeeper in 3 seconds and promise to demystify it.
 
 **Copy:**
+
 - Headline: **The robot reading your CV before any human does.**
 - Subhead: Most companies use an ATS to filter applications automatically. Here's what it is, how it decides, and how to make sure your CV gets through.
 - Body (1 line, under subhead): Once you understand the ATS, beating it is simple — and OptiCV does the hard part for you.
@@ -47,11 +48,11 @@ In short: **the ATS decides whether a person ever reads your CV at all.**
 
 **Copy (3 tiles):**
 
-| # | Stat | Caption |
-|---|------|---------|
-| 1 | **~75%** | of CVs are rejected by ATS software before a human ever reads them. *[verify source]* |
-| 2 | **7 seconds** | is the average time a recruiter spends scanning a CV that does get through. *[verify source]* |
-| 3 | **2×** | more interview invites when a CV is tailored to the specific job. *[verify source]* |
+| #   | Stat          | Caption                                                                                       |
+| --- | ------------- | --------------------------------------------------------------------------------------------- |
+| 1   | **~75%**      | of CVs are rejected by ATS software before a human ever reads them. _[verify source]_         |
+| 2   | **7 seconds** | is the average time a recruiter spends scanning a CV that does get through. _[verify source]_ |
+| 3   | **2×**        | more interview invites when a CV is tailored to the specific job. _[verify source]_           |
 
 **Visual notes:** Light yellow band background, 3-column grid on desktop, stacked on mobile. Big number in emerald, caption below in body font. Reuse the exact stat values and styling from `landing-page-content.md` §2 — keep them in sync. Replace `[verify source]` with citations before publishing.
 
@@ -59,7 +60,7 @@ In short: **the ATS decides whether a person ever reads your CV at all.**
 
 ## 4. How an ATS reads your CV
 
-**Purpose:** Show the mechanics so the visitor understands *what* to optimize, not just *that* they should.
+**Purpose:** Show the mechanics so the visitor understands _what_ to optimize, not just _that_ they should.
 
 **Section heading:** **What the ATS actually looks at.**
 **Subhead:** It's not magic — it's pattern-matching. Once you know the patterns, you can work with them.
@@ -89,6 +90,7 @@ Missing sections, unparseable dates, or required keywords you didn't include can
 **Section heading:** **Why good candidates get filtered out.**
 
 **Copy (bullet list):**
+
 - **Fancy formatting** — tables, columns, text boxes, and graphics the ATS can't read cleanly.
 - **Missing keywords** — the skills and terms from the job description simply aren't on the page.
 - **Wrong section labels** — creative headings ("What I bring") instead of standard ones ("Work Experience") the ATS expects.
@@ -111,7 +113,7 @@ Missing sections, unparseable dates, or required keywords you didn't include can
 
 - **Resume Autopsy** spots the formatting, structure, and labeling issues that confuse an ATS — ranked by severity, each with a fix.
 - **Keyword Gap Analysis** scores your CV against the exact job description and highlights the missing keywords before you apply.
-- **Stronger Bullet Points** and **Summary Rewrites** put the right language on the page in a way that reads well to humans *and* machines.
+- **Stronger Bullet Points** and **Summary Rewrites** put the right language on the page in a way that reads well to humans _and_ machines.
 - **Clean, ATS-friendly export** gives you a CV in PDF or DOCX that parses correctly — no risky layouts.
 
 Every check runs against the **specific job** you're applying for, not a generic template — because that's exactly how the ATS reads you.
@@ -130,7 +132,7 @@ Every check runs against the **specific job** you're applying for, not a generic
 Most medium and large employers do, and many smaller ones too — especially anyone hiring through an online application form. If you're applying on a company careers page or a job board, assume there's an ATS in the loop.
 
 **Q: Will a perfectly ATS-optimized CV guarantee an interview?**
-No — passing the ATS just means a human finally sees your CV. From there it still has to impress a person, which is why OptiCV optimizes for both: machine-readable *and* genuinely compelling.
+No — passing the ATS just means a human finally sees your CV. From there it still has to impress a person, which is why OptiCV optimizes for both: machine-readable _and_ genuinely compelling.
 
 **Q: Is "beating the ATS" the same as keyword stuffing?**
 No. Stuffing keywords reads badly to humans and modern systems can penalize it. OptiCV weaves the right terms in naturally, where they actually fit your experience.
@@ -150,6 +152,7 @@ Rarely. Each ATS scores you against that job's description, so tailoring per app
 **Purpose:** Convert the now-informed visitor.
 
 **Copy:**
+
 - Headline: **Don't let a robot decide your career.**
 - Subhead: Give your CV the best shot at getting past the filter and in front of a person — free to try, no credit card.
 - Primary CTA: **Optimize my CV**

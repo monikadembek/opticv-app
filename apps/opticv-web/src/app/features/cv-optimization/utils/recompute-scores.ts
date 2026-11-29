@@ -78,10 +78,7 @@ export function recomputeKeywordGapResult(
       : 0;
 
   const rawScore = w * newReqRatio + (1 - w) * newPrefRatio;
-  clone.matchScore = Math.max(
-    original.matchScore,
-    Math.round(rawScore * 100),
-  );
+  clone.matchScore = Math.max(original.matchScore, Math.round(rawScore * 100));
 
   return clone;
 }
@@ -90,7 +87,10 @@ export function recomputeAtsProjection(
   original: ResumeAutopsyResult,
   selections: UserSelections,
   bulletUpgradeResult: BulletUpgradeResult | null,
-  selectedMissingBullets: Array<{ forPosition: string; suggestedBullet: string }>,
+  selectedMissingBullets: Array<{
+    forPosition: string;
+    suggestedBullet: string;
+  }>,
 ): number | null {
   if (
     selections.selectedKeywords.length === 0 &&

@@ -232,7 +232,8 @@ describe('CoverLetterEditor', () => {
     });
 
     it('falls back to AI-recommended variant when initialSelectedVariant does not match any hookType', async () => {
-      const unknownVariant = 'unknown' as unknown as CoverLetterResult['variants'][number]['hookType'];
+      const unknownVariant =
+        'unknown' as unknown as CoverLetterResult['variants'][number]['hookType'];
       fixture = TestBed.createComponent(CoverLetterEditor);
       component = fixture.componentInstance;
       fixture.componentRef.setInput('result', MOCK_RESULT);

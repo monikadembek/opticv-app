@@ -82,7 +82,9 @@ export class StripeController {
         signature,
       );
     } catch (error) {
-      this.logger.warn(`Stripe webhook signature verification failed: ${error}`);
+      this.logger.warn(
+        `Stripe webhook signature verification failed: ${error}`,
+      );
       throw new BadRequestException('Invalid Stripe signature.');
     }
 

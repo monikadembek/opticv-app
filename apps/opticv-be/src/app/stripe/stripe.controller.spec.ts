@@ -76,8 +76,7 @@ describe('StripeController', () => {
   });
 
   describe('handleWebhook', () => {
-    const buildRequest = (rawBody?: Buffer) =>
-      ({ rawBody }) as never;
+    const buildRequest = (rawBody?: Buffer) => ({ rawBody }) as never;
 
     it('returns 400 on signature failure', async () => {
       mockStripeService.verifyAndConstructEvent.mockImplementation(() => {
@@ -172,9 +171,9 @@ describe('StripeController', () => {
         'sig',
       );
 
-      expect(
-        mockStripeService.handleInvoicePaymentFailed,
-      ).toHaveBeenCalledWith(event);
+      expect(mockStripeService.handleInvoicePaymentFailed).toHaveBeenCalledWith(
+        event,
+      );
       expect(result).toEqual({ received: true });
     });
   });

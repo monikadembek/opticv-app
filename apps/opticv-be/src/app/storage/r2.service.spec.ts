@@ -12,9 +12,10 @@ const mockSend = jest.fn();
 const mockGetSignedUrl = jest.fn();
 
 jest.mock('@aws-sdk/client-s3', () => {
-  const actual = jest.requireActual<typeof import('@aws-sdk/client-s3')>(
-    '@aws-sdk/client-s3',
-  );
+  const actual =
+    jest.requireActual<typeof import('@aws-sdk/client-s3')>(
+      '@aws-sdk/client-s3',
+    );
   return {
     ...actual,
     S3Client: jest.fn().mockImplementation(() => ({ send: mockSend })),
@@ -132,7 +133,10 @@ describe('R2Service', () => {
     });
 
     it('handles non-Buffer chunks by converting them', async () => {
-      const body = toAsyncIterable([Buffer.from('chunk1'), Buffer.from('chunk2')]);
+      const body = toAsyncIterable([
+        Buffer.from('chunk1'),
+        Buffer.from('chunk2'),
+      ]);
       mockSend.mockResolvedValueOnce({ Body: body });
 
       const result = await service.download('key');

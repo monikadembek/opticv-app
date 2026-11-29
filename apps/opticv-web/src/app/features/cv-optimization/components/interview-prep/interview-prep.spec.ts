@@ -263,9 +263,9 @@ describe('InterviewPrep', () => {
     });
 
     it('returns correct class for candidate_specific', () => {
-      expect(fixture.componentInstance.categoryClass('candidate_specific')).toBe(
-        'bg-pink-100 text-pink-800',
-      );
+      expect(
+        fixture.componentInstance.categoryClass('candidate_specific'),
+      ).toBe('bg-pink-100 text-pink-800');
     });
 
     it('returns correct class for leadership', () => {

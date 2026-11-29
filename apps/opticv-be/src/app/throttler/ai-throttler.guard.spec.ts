@@ -35,13 +35,23 @@ const makeGuard = (storage: ReturnType<typeof makeStorage>) => {
     storage as never,
     new Reflector(),
   );
-  (guard as unknown as { throttlers: unknown[]; commonOptions: unknown }).throttlers = [
+  (
+    guard as unknown as { throttlers: unknown[]; commonOptions: unknown }
+  ).throttlers = [
     { name: 'ai-ip', ttl: 3600, limit: 50 },
     { name: 'ai-user', ttl: 3600, limit: 10 },
   ];
-  (guard as unknown as { commonOptions: { getTracker: () => Promise<string>; generateKey: (ctx: ExecutionContext, s: string, n: string) => string } }).commonOptions = {
+  (
+    guard as unknown as {
+      commonOptions: {
+        getTracker: () => Promise<string>;
+        generateKey: (ctx: ExecutionContext, s: string, n: string) => string;
+      };
+    }
+  ).commonOptions = {
     getTracker: async () => '127.0.0.1',
-    generateKey: (_ctx: ExecutionContext, suffix: string, name: string) => `${name}-${suffix}`,
+    generateKey: (_ctx: ExecutionContext, suffix: string, name: string) =>
+      `${name}-${suffix}`,
   };
   return guard;
 };
@@ -98,7 +108,8 @@ describe('AiThrottlerGuard', () => {
         throttler: { name, ttl: 900, limit: 300 },
         blockDuration: 900,
         getTracker: async () => '5.6.7.8',
-        generateKey: (_c: ExecutionContext, s: string, n: string) => `${n}-${s}`,
+        generateKey: (_c: ExecutionContext, s: string, n: string) =>
+          `${n}-${s}`,
       });
       expect(result).toBe(true);
     }
@@ -119,7 +130,8 @@ describe('AiThrottlerGuard', () => {
         throttler: { name: 'ai-ip', ttl: 3600, limit: 50 },
         blockDuration: 3600,
         getTracker: async () => '5.6.7.8',
-        generateKey: (_c: ExecutionContext, s: string, n: string) => `${n}-${s}`,
+        generateKey: (_c: ExecutionContext, s: string, n: string) =>
+          `${n}-${s}`,
       }),
     ).rejects.toThrow(ThrottlerException);
   });
@@ -137,7 +149,8 @@ describe('AiThrottlerGuard', () => {
         throttler: { name: 'ai-user', ttl: 3600, limit: 10 },
         blockDuration: 3600,
         getTracker: async () => 'user-xyz',
-        generateKey: (_c: ExecutionContext, s: string, n: string) => `${n}-${s}`,
+        generateKey: (_c: ExecutionContext, s: string, n: string) =>
+          `${n}-${s}`,
       }),
     ).rejects.toThrow(ThrottlerException);
   });

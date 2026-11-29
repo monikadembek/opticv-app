@@ -1,7 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import type { NotificationType, UsageStatus, UserProfile } from '@opticv/datatypes';
+import type {
+  NotificationType,
+  UsageStatus,
+  UserProfile,
+} from '@opticv/datatypes';
 import { environment } from '../../../environments/environment';
 import { Supabase } from '../auth/services/supabase';
 

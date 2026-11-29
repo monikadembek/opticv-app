@@ -13,6 +13,7 @@ This document contains finalized copy for the OptiCV public **Features page**, i
 **Purpose:** Frame the page in 3 seconds — this is the full toolkit behind every tailored application, not a list of disconnected gadgets.
 
 **Copy:**
+
 - Headline: **Everything your CV needs to beat the bots — and win the human.**
 - Subhead: OptiCV turns one upload and one job ad into a complete, ATS-ready application package. Here's exactly what you get.
 - Body (1 line, under subhead): Upload your CV, paste the job description, and let AI handle the rest — in under 2 minutes.
@@ -65,6 +66,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** Most CVs are filtered out by software before a human ever reads them. The Autopsy shows you the rejection reasons you can't see on your own.
 
 **What you get:**
+
 - A ranked list of issues, most critical first
 - A plain-English explanation of each problem
 - A specific, actionable fix for every item
@@ -80,6 +82,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** Recruiters and ATS both look for the language of the role. Closing the keyword gap is often the difference between landing in the "yes" pile and never being seen.
 
 **What you get:**
+
 - A clear match score against the specific job
 - Missing keywords and skills highlighted
 - Guidance on where to weave them in naturally
@@ -95,6 +98,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** Your summary is the first thing a recruiter reads in those few seconds of attention. A sharp, role-aligned opener earns you the rest of the page.
 
 **What you get:**
+
 - Three distinct AI-written summaries
 - Each crafted around a different strength or angle
 - Inline editing to make any version your own
@@ -110,6 +114,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** "Responsible for X" tells a recruiter nothing. Outcome-driven bullets prove you delivered results — and that's what gets the interview.
 
 **What you get:**
+
 - STAR-method, achievement-led rewrites
 - Before/after shown side-by-side
 - Metrics surfaced where they strengthen the point
@@ -125,6 +130,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** A generic cover letter reads like a form. A tailored one shows you understood the role — without you staring at a blank page for an hour.
 
 **What you get:**
+
 - Role-specific cover letter drafts
 - Multiple variants and voices to choose from
 - Inline editing and one-click export
@@ -140,6 +146,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** The hard part isn't getting the interview — it's not freezing in it. Practising the right questions ahead of time turns nerves into confidence.
 
 **What you get:**
+
 - 10+ role-specific interview questions
 - A pointer on how to approach each answer
 - Prep grounded in your CV and the job, not generic lists
@@ -155,11 +162,12 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Why it matters:** Recruiters source candidates on LinkedIn every day. A sharp, keyword-aligned profile means more of them reach out to you — before you've even applied.
 
 **What you get:**
+
 - A recruiter-optimized headline
 - A rewritten, keyword-aware About section
 - Wording aligned to your target roles
 
-> **Implementer note (LinkedIn consistency):** `landing-page-content.md` lists "LinkedIn profile rewrite" as *coming soon* under the Pro plan. Decide whether the Features page presents this feature as live or "coming soon" and keep both docs in sync. If it's not yet live, add a small "Coming soon" badge to this card and soften the copy to future tense.
+> **Implementer note (LinkedIn consistency):** `landing-page-content.md` lists "LinkedIn profile rewrite" as _coming soon_ under the Pro plan. Decide whether the Features page presents this feature as live or "coming soon" and keep both docs in sync. If it's not yet live, add a small "Coming soon" badge to this card and soften the copy to future tense.
 
 ---
 
@@ -168,6 +176,7 @@ Edit anything inline, then download a polished, ATS-friendly package: CV, cover 
 **Purpose:** Last-chance conversion for visitors who read all the way down.
 
 **Copy:**
+
 - Headline: **Your next interview is one upload away.**
 - Subhead: Put all seven tools to work on your CV — free to try, no credit card.
 - Primary CTA: **Optimize my CV**

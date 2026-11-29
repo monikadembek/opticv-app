@@ -4,7 +4,11 @@ import { SupabaseGuard } from './supabase.guard';
 import { SUPABASE_CLIENT } from './supabase-client.provider';
 import { UsersService } from '../users/users.service';
 
-const mockUser = { id: 'user-id', supabaseId: 'sb-id', email: 'test@example.com' };
+const mockUser = {
+  id: 'user-id',
+  supabaseId: 'sb-id',
+  email: 'test@example.com',
+};
 
 const mockSupabase = {
   auth: {
@@ -16,7 +20,10 @@ const mockUsersService = {
   upsertUser: jest.fn().mockResolvedValue(mockUser),
 };
 
-function makeContext(authHeader?: string, queryToken?: string): ExecutionContext {
+function makeContext(
+  authHeader?: string,
+  queryToken?: string,
+): ExecutionContext {
   const request: Record<string, unknown> = {
     headers: authHeader ? { authorization: authHeader } : {},
     query: queryToken !== undefined ? { token: queryToken } : {},
@@ -49,9 +56,9 @@ describe('SupabaseGuard', () => {
   });
 
   it('throws UnauthorizedException when token is not Bearer format', async () => {
-    await expect(guard.canActivate(makeContext('Basic abc123'))).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(
+      guard.canActivate(makeContext('Basic abc123')),
+    ).rejects.toThrow(UnauthorizedException);
   });
 
   it('throws UnauthorizedException when supabase.auth.getUser returns error', async () => {
@@ -103,9 +110,9 @@ describe('SupabaseGuard', () => {
 
   describe('query param token (SSE fallback)', () => {
     it('throws UnauthorizedException when query token is empty string', async () => {
-      await expect(guard.canActivate(makeContext(undefined, ''))).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        guard.canActivate(makeContext(undefined, '')),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
     it('throws UnauthorizedException when supabase returns error for query token', async () => {
@@ -128,7 +135,9 @@ describe('SupabaseGuard', () => {
       const ctx = makeContext(undefined, 'valid-query-token');
       const result = await guard.canActivate(ctx);
 
-      expect(mockSupabase.auth.getUser).toHaveBeenCalledWith('valid-query-token');
+      expect(mockSupabase.auth.getUser).toHaveBeenCalledWith(
+        'valid-query-token',
+      );
       expect(mockUsersService.upsertUser).toHaveBeenCalledWith({
         supabaseId: 'sb-id',
         email: 'test@example.com',
@@ -143,7 +152,9 @@ describe('SupabaseGuard', () => {
         error: null,
       });
 
-      await guard.canActivate(makeContext('Bearer header-token', 'query-token'));
+      await guard.canActivate(
+        makeContext('Bearer header-token', 'query-token'),
+      );
 
       expect(mockSupabase.auth.getUser).toHaveBeenCalledWith('header-token');
     });
