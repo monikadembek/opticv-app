@@ -10,7 +10,7 @@ export function contactFieldId(field: keyof CvContactInfo): string {
 }
 
 export function experienceFieldId(
-  field: 'title' | 'company' | 'location' | 'start' | 'end',
+  field: 'title' | 'company' | 'location' | 'start' | 'end' | 'current',
   index: number,
 ): string {
   return `exp-${field}-${index}`;

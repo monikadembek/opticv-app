@@ -60,8 +60,8 @@ describe('dateRules', () => {
         }),
       ]),
     );
-    expect(issues.map((i) => [i.ruleId, i.severity])).toEqual([
-      ['dates.current-with-end-date', 'tip'],
+    expect(issues.map((i) => [i.ruleId, i.severity, i.fieldId])).toEqual([
+      ['dates.current-with-end-date', 'tip', 'exp-current-0'],
     ]);
   });
 

@@ -56,7 +56,8 @@ function experienceDateIssues(
           severity: 'tip',
           section: 'experience',
           focusSection: 'experience',
-          fieldId: experienceFieldId('end', index),
+          // The end-date input is disabled while the role is current, so focus the checkbox instead.
+          fieldId: experienceFieldId('current', index),
           message: 'This role is marked as current but has an end date.',
           path,
         }),

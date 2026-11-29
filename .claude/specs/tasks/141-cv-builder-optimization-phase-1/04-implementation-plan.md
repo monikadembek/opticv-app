@@ -109,7 +109,7 @@ Pure id builders. Each returns the DOM id **already used in the templates**, exc
   | bullet rules | `experience` | `exp-{i}-bullet-{bi}` |
   | `bullet.ending-inconsistent` | `null` | `null` |
   | `dates.end-before-start` | experience or education | `exp-end-{i}` / `edu-end-{i}` |
-  | `dates.current-with-end-date` | `experience` | `exp-end-{i}` |
+  | `dates.current-with-end-date` | `experience` | `exp-current-{i}` (the end-date input is disabled while the role is current) |
   | `dates.gap` | `experience` | `exp-start-{newer}` |
   | `dates.not-reverse-chronological` | `experience` | `exp-start-0` |
   | skills rules | `skills` | `skills-text` |

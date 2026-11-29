@@ -111,7 +111,10 @@
           }}</span
         >
         @for (badge of hint.badges; track badge) {
-        <span class="bullet-badge">{{ badgeLabels[badge] }}</span>
+        <span
+          class="bullet-badge rounded-full border border-amber-300 bg-amber-50 px-2 leading-[1.6] text-amber-800"
+          >{{ badgeLabels[badge] }}</span
+        >
         }
       </div>
       } }

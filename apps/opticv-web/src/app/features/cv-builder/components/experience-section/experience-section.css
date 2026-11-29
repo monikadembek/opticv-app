@@ -74,15 +74,6 @@
   color: var(--text-muted);
 }
 
-.bullet-badge {
-  padding: 0 var(--space-2, 8px);
-  border-radius: 9999px;
-  border: 1px solid #fcd34d;
-  background: #fffbeb;
-  color: #92400e;
-  line-height: 1.6;
-}
-
 .bullet-input {
   flex: 1 1 auto;
   min-width: 0;
