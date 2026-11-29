@@ -1,9 +1,27 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  model,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import type { CvExperienceItem } from '@opticv/datatypes';
+import {
+  bulletFieldId,
+  bulletHintId,
+  type BulletBadge,
+  type BulletHint,
+} from '../../utils/cv-health';
+
+const BADGE_LABELS: Record<BulletBadge, string> = {
+  'no-metric': 'No metric',
+  'weak-opening': 'Weak opening',
+  'too-short': 'Too short',
+  'too-long': 'Too long',
+};
 
 const EMPTY_EXPERIENCE_ITEM: CvExperienceItem = {
   title: null,
@@ -24,6 +42,21 @@ const EMPTY_EXPERIENCE_ITEM: CvExperienceItem = {
 })
 export class ExperienceSection {
   readonly items = model.required<CvExperienceItem[]>();
+  readonly bulletHints = input<Record<string, BulletHint>>({});
+
+  readonly badgeLabels = BADGE_LABELS;
+
+  bulletId(index: number, bulletIndex: number): string {
+    return bulletFieldId(index, bulletIndex);
+  }
+
+  hintId(index: number, bulletIndex: number): string {
+    return bulletHintId(index, bulletIndex);
+  }
+
+  hintFor(index: number, bulletIndex: number): BulletHint | null {
+    return this.bulletHints()[bulletFieldId(index, bulletIndex)] ?? null;
+  }
 
   addItem(): void {
     this.items.update((list) => [...list, { ...EMPTY_EXPERIENCE_ITEM }]);

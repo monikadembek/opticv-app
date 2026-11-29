@@ -235,4 +235,48 @@ describe('CvA4Preview', () => {
       expect(component.measuring()).toBe(true);
     });
   });
+  describe('pageCountChange', () => {
+    let emitted: number[];
+
+    function stubMeasurement(scrollHeight: number): void {
+      vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+        cb(0);
+        return 0;
+      });
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
+        scrollHeight,
+      );
+    }
+
+    async function measure(cv: CvStructuredData | null): Promise<void> {
+      emitted = [];
+      component.pageCountChange.subscribe((count) => emitted.push(count));
+      fixture.componentRef.setInput('cv', cv);
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('emits the page count after measuring a CV', async () => {
+      stubMeasurement(2000);
+      await measure(MINIMAL_CV);
+      expect(emitted.at(-1)).toBe(3);
+      expect(component.pages()).toEqual([0, 1, 2]);
+    });
+
+    it('does not emit when the measured height is zero', async () => {
+      stubMeasurement(0);
+      await measure(MINIMAL_CV);
+      expect(emitted).toEqual([]);
+    });
+
+    it('does not emit for a null CV', async () => {
+      stubMeasurement(2000);
+      await measure(null);
+      expect(emitted).toEqual([]);
+    });
+  });
 });

@@ -2278,6 +2278,16 @@ Don't implement the compliance section in the export dialog, as we already have 
 
 ---
 
+## 141. Add elements of optimization to the CV Builder feature - phase 1 - built in client side cv health checks
+
+**status: done**
+**time: 29.11.2026**
+
+Plan is included in the below file and divided in the 3 phases. For this task just implement the first phase.
+@docs/cv-builder-optimization-plan.md
+
+---
+
 ## Automatically delete accounts after 24 months of inactivity
 
 Implement a scheduled cleanup job that checks accounts for inactivity. If account has a 24 months of inactivity it sends an email to user with information that account may be deleted and after 30 days it deletes the account.

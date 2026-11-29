@@ -1,0 +1,104 @@
+<section class="health-panel" aria-labelledby="cv-health-heading">
+  <div class="health-header">
+    <svg
+      width="56"
+      height="56"
+      viewBox="0 0 56 56"
+      aria-hidden="true"
+      class="shrink-0"
+    >
+      <circle
+        cx="28"
+        cy="28"
+        [attr.r]="ringRadius"
+        fill="none"
+        stroke="var(--neutral-200)"
+        stroke-width="5"
+      />
+      <circle
+        cx="28"
+        cy="28"
+        [attr.r]="ringRadius"
+        fill="none"
+        [attr.stroke]="ringStroke()"
+        stroke-width="5"
+        stroke-linecap="round"
+        [attr.stroke-dasharray]="ringDash() + ' ' + ringCircumference"
+        transform="rotate(-90 28 28)"
+      />
+      <text
+        x="28"
+        y="32"
+        text-anchor="middle"
+        font-size="13"
+        font-weight="600"
+        fill="var(--text-strong)"
+      >
+        {{ report().score }}
+      </text>
+    </svg>
+    <div role="status" aria-live="polite" class="flex flex-col gap-1">
+      <h2 id="cv-health-heading" class="health-title">
+        Health score {{ report().score }}/100
+        <span class="font-semibold {{ bandClass() }}">· {{ bandLabel() }}</span>
+      </h2>
+      <p class="health-counts">
+        {{ report().counts.critical }} critical · {{ report().counts.warning }}
+        {{ report().counts.warning === 1 ? 'warning' : 'warnings' }} · {{
+        report().counts.tip }} {{ report().counts.tip === 1 ? 'tip' : 'tips' }}
+      </p>
+    </div>
+  </div>
+
+  @if (!report().englishRulesApplied) {
+  <div class="health-note">
+    <i class="pi pi-info-circle mt-0.5 text-sky-700" aria-hidden="true"></i>
+    <p>
+      Your CV doesn't appear to be in English, so writing-style checks (action
+      verbs, weak phrases, first-person) are skipped.
+    </p>
+  </div>
+  } @if (groups().length === 0) {
+  <div class="health-empty">
+    <i class="pi pi-check-circle text-emerald-700" aria-hidden="true"></i>
+    <p>Looks great — no issues found.</p>
+  </div>
+  } @else { @for (group of groups(); track group.section) {
+  <div class="health-group">
+    <h3 class="health-group-title">{{ group.label }}</h3>
+    <ul class="health-list">
+      @for (issue of group.issues; track issue.key) {
+      <li>
+        @if (issue.fieldId) {
+        <button
+          type="button"
+          class="health-issue health-issue--action"
+          (click)="selectIssue(issue)"
+        >
+          <i
+            class="pi {{ severityIcons[issue.severity] }}"
+            aria-hidden="true"
+          ></i>
+          <span>
+            <span class="sr-only">{{ severityLabels[issue.severity] }}: </span>
+            {{ issue.message }}
+          </span>
+        </button>
+        } @else {
+        <div class="health-issue">
+          <i
+            class="pi {{ severityIcons[issue.severity] }}"
+            aria-hidden="true"
+          ></i>
+          <span>
+            <span class="sr-only">{{ severityLabels[issue.severity] }}: </span>
+            {{ issue.message }}
+          </span>
+        </div>
+        }
+      </li>
+      }
+    </ul>
+  </div>
+  } }
+</section>

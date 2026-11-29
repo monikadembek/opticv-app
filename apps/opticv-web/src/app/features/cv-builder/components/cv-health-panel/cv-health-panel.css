@@ -1,0 +1,99 @@
+.health-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+}
+
+.health-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+}
+
+.health-title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.health-counts {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.health-note,
+.health-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  background: var(--neutral-50);
+  font-size: var(--text-sm);
+  color: var(--text-body);
+}
+
+.health-note p,
+.health-empty p {
+  margin: 0;
+}
+
+.health-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.health-group-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.health-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+  width: 100%;
+  padding: var(--space-2, 8px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--text-body);
+}
+
+.health-issue .pi {
+  margin-top: 2px;
+}
+
+.health-issue--action {
+  cursor: pointer;
+}
+
+.health-issue--action:hover {
+  background: var(--neutral-50);
+  border-color: var(--border-subtle);
+}
+
+.health-issue--action:focus-visible {
+  outline: 2px solid var(--primary-700);
+  outline-offset: 2px;
+}

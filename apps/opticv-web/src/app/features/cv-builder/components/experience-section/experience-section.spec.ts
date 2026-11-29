@@ -83,4 +83,51 @@ describe('ExperienceSection', () => {
       expect(() => component.removeBullet(0, 0)).not.toThrow();
     });
   });
+  describe('bullet hints', () => {
+    function bulletInput(): HTMLInputElement {
+      return fixture.nativeElement.querySelector('#exp-0-bullet-0');
+    }
+
+    it('gives each bullet input a stable id', () => {
+      expect(bulletInput()).not.toBeNull();
+      expect(bulletInput().getAttribute('aria-label')).toBe('Bullet point 1');
+    });
+
+    it('shows no hint and no aria-describedby without hints', () => {
+      expect(
+        fixture.nativeElement.querySelector('#exp-0-bullet-0-hint'),
+      ).toBeNull();
+      expect(bulletInput().hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('renders the word count and badges and links them to the input', () => {
+      fixture.componentRef.setInput('bulletHints', {
+        'exp-0-bullet-0': { wordCount: 3, badges: ['no-metric', 'too-short'] },
+      });
+      fixture.detectChanges();
+
+      const hint: HTMLElement = fixture.nativeElement.querySelector(
+        '#exp-0-bullet-0-hint',
+      );
+      expect(hint.textContent).toContain('3 words');
+      const badges = Array.from(hint.querySelectorAll('.bullet-badge')).map(
+        (badge) => badge.textContent?.trim(),
+      );
+      expect(badges).toEqual(['No metric', 'Too short']);
+      expect(bulletInput().getAttribute('aria-describedby')).toBe(
+        'exp-0-bullet-0-hint',
+      );
+    });
+
+    it('uses the singular for a one-word bullet', () => {
+      fixture.componentRef.setInput('bulletHints', {
+        'exp-0-bullet-0': { wordCount: 1, badges: [] },
+      });
+      fixture.detectChanges();
+      const hint: HTMLElement = fixture.nativeElement.querySelector(
+        '#exp-0-bullet-0-hint',
+      );
+      expect(hint.textContent?.trim()).toBe('1 word');
+    });
+  });
 });

@@ -108,7 +108,13 @@
         >
         }
       </div>
-      <app-section-card sectionId="contact" icon="pi-user" title="Contact">
+      <app-section-card
+        sectionId="contact"
+        [collapsed]="isCollapsed('contact')"
+        (collapsedChange)="setCollapsed('contact', $event)"
+        icon="pi-user"
+        title="Contact"
+      >
         <div class="field-grid">
           <div class="field">
             <label for="contact-name">Full name</label>
@@ -185,6 +191,8 @@
 
       <app-section-card
         sectionId="summary"
+        [collapsed]="isCollapsed('summary')"
+        (collapsedChange)="setCollapsed('summary', $event)"
         icon="pi-align-left"
         title="Summary"
       >
@@ -194,25 +202,36 @@
             pTextarea
             id="summary-text"
             rows="4"
+            [attr.aria-describedby]="summaryHintId"
             [ngModel]="summary()"
             (ngModelChange)="summary.set($event)"
           ></textarea>
+          <small [id]="summaryHintId" class="field-hint">
+            {{ healthReport().summaryWordCount }} {{
+            healthReport().summaryWordCount === 1 ? 'word' : 'words' }} ·
+            recommended {{ summaryRange }}
+          </small>
         </div>
       </app-section-card>
 
       <app-section-card
         sectionId="experience"
+        [collapsed]="isCollapsed('experience')"
+        (collapsedChange)="setCollapsed('experience', $event)"
         icon="pi-briefcase"
         title="Experience"
       >
         <app-experience-section
           [items]="experience()"
           (itemsChange)="experience.set($event)"
+          [bulletHints]="healthReport().bulletHints"
         />
       </app-section-card>
 
       <app-section-card
         sectionId="education"
+        [collapsed]="isCollapsed('education')"
+        (collapsedChange)="setCollapsed('education', $event)"
         icon="pi-graduation-cap"
         title="Education"
       >
@@ -222,7 +241,13 @@
         />
       </app-section-card>
 
-      <app-section-card sectionId="skills" icon="pi-star" title="Skills">
+      <app-section-card
+        sectionId="skills"
+        [collapsed]="isCollapsed('skills')"
+        (collapsedChange)="setCollapsed('skills', $event)"
+        icon="pi-star"
+        title="Skills"
+      >
         <div class="field">
           <label for="skills-text">Skills (comma-separated)</label>
           <input
@@ -237,6 +262,8 @@
 
       <app-section-card
         sectionId="certifications"
+        [collapsed]="isCollapsed('certifications')"
+        (collapsedChange)="setCollapsed('certifications', $event)"
         icon="pi-verified"
         title="Certifications"
       >
@@ -299,7 +326,13 @@
         </div>
       </app-section-card>
 
-      <app-section-card sectionId="projects" icon="pi-folder" title="Projects">
+      <app-section-card
+        sectionId="projects"
+        [collapsed]="isCollapsed('projects')"
+        (collapsedChange)="setCollapsed('projects', $event)"
+        icon="pi-folder"
+        title="Projects"
+      >
         <div class="list-section">
           @for (project of projects(); track $index; let i = $index) {
           <div class="list-item">
@@ -371,7 +404,13 @@
         </div>
       </app-section-card>
 
-      <app-section-card sectionId="languages" icon="pi-globe" title="Languages">
+      <app-section-card
+        sectionId="languages"
+        [collapsed]="isCollapsed('languages')"
+        (collapsedChange)="setCollapsed('languages', $event)"
+        icon="pi-globe"
+        title="Languages"
+      >
         <div class="list-section">
           @for (lang of languages(); track $index; let i = $index) {
           <div class="list-item">
@@ -423,6 +462,8 @@
 
       <app-section-card
         sectionId="other"
+        [collapsed]="isCollapsed('other')"
+        (collapsedChange)="setCollapsed('other', $event)"
         icon="pi-file-edit"
         title="Additional Info"
       >
@@ -459,11 +500,33 @@
     </div>
 
     <div class="builder-preview">
-      <app-cv-a4-preview
-        [cv]="mergedCv()"
-        [templateId]="selectedTemplate()"
-        [accentColor]="accentColor()"
-      />
+      <p-tabs [value]="activeSideTab()" (valueChange)="onSideTabChange($event)">
+        <p-tablist>
+          <p-tab value="preview">Preview</p-tab>
+          <p-tab value="checks" [attr.aria-label]="checksTabAriaLabel()">
+            Checks
+            <span class="checks-score" aria-hidden="true"
+              >score {{ healthReport().score }}/100</span
+            >
+          </p-tab>
+        </p-tablist>
+        <p-tabpanels class="builder-side-panels">
+          <p-tabpanel value="preview" class="builder-preview-panel">
+            <app-cv-a4-preview
+              [cv]="mergedCv()"
+              [templateId]="selectedTemplate()"
+              [accentColor]="accentColor()"
+              (pageCountChange)="pageCount.set($event)"
+            />
+          </p-tabpanel>
+          <p-tabpanel value="checks">
+            <app-cv-health-panel
+              [report]="healthReport()"
+              (issueSelected)="onIssueSelected($event)"
+            />
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
     </div>
   </div>
 </div>
