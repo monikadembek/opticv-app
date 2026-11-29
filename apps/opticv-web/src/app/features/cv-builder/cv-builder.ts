@@ -2,21 +2,28 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, Location } from '@angular/common';
+import { DOCUMENT, DatePipe, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { of, switchMap } from 'rxjs';
+import {
+  takeUntilDestroyed,
+  toObservable,
+  toSignal,
+} from '@angular/core/rxjs-interop';
+import { debounceTime, of, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { TabsModule } from 'primeng/tabs';
 import posthog from 'posthog-js';
 import {
   CV_NAME_MAX_LENGTH,
@@ -50,6 +57,16 @@ import {
 } from '../cv-optimization/cv-templates';
 import { ExperienceSection } from './components/experience-section/experience-section';
 import { EducationSection } from './components/education-section/education-section';
+import { CvHealthPanel } from './components/cv-health-panel/cv-health-panel';
+import {
+  SUMMARY_HINT_ID,
+  SUMMARY_MAX_WORDS,
+  SUMMARY_MIN_WORDS,
+  analyzeCv,
+  toYearMonth,
+  type BuilderSectionId,
+  type CvHealthIssue,
+} from './utils/cv-health';
 import {
   getErrorMessage,
   toExportFileName,
@@ -66,6 +83,22 @@ const EMPTY_CONTACT: CvContactInfo = {
   linkedin: null,
   website: null,
 };
+
+const HEALTH_DEBOUNCE_MS = 300;
+
+const EXPANDED_SECTIONS: Record<BuilderSectionId, boolean> = {
+  contact: false,
+  summary: false,
+  experience: false,
+  education: false,
+  skills: false,
+  certifications: false,
+  projects: false,
+  languages: false,
+  other: false,
+};
+
+type SideTab = 'preview' | 'checks';
 
 type EntryLimitBlock =
   | { reason: 'CV_BUILDER'; quota: QuotaStatus }
@@ -88,6 +121,8 @@ type EntryLimitBlock =
     CvExportDialog,
     UsageMeter,
     DatePipe,
+    TabsModule,
+    CvHealthPanel,
   ],
   templateUrl: './cv-builder.html',
   styleUrl: './cv-builder.css',
@@ -107,6 +142,8 @@ export class CvBuilder implements HasUnsavedChanges {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly userSettingsApiService = inject(UserSettingsApiService);
   private readonly cvExportService = inject(CvExportService);
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   readonly planUsageStore = inject(PlanUsageStore);
 
   readonly cvId = signal<string | null>(null);
@@ -183,6 +220,31 @@ export class CvBuilder implements HasUnsavedChanges {
     gdprClause: this.computeGdprClause(),
   }));
 
+  private readonly today = toYearMonth(new Date());
+  readonly pageCount = signal<number | null>(null);
+  private readonly debouncedCv = toSignal(
+    toObservable(this.mergedCv).pipe(debounceTime(HEALTH_DEBOUNCE_MS)),
+    { initialValue: this.mergedCv() },
+  );
+  readonly healthReport = computed(() =>
+    analyzeCv(this.debouncedCv(), {
+      pageCount: this.pageCount(),
+      today: this.today,
+    }),
+  );
+  readonly checksTabAriaLabel = computed(() => {
+    const report = this.healthReport();
+    const issues = report.issues.length;
+    return `Checks, score ${report.score} out of 100, ${issues} ${issues === 1 ? 'issue' : 'issues'}`;
+  });
+  readonly summaryHintId = SUMMARY_HINT_ID;
+  readonly summaryRange = `${SUMMARY_MIN_WORDS}–${SUMMARY_MAX_WORDS}`;
+
+  readonly activeSideTab = signal<SideTab>('preview');
+  readonly collapsedSections = signal<Record<BuilderSectionId, boolean>>({
+    ...EXPANDED_SECTIONS,
+  });
+
   /** Snapshot of the last loaded or saved state; null until there is one. */
   private readonly savedSnapshot = signal<string | null>(null);
   private readonly currentSnapshot = computed(() =>
@@ -235,6 +297,38 @@ export class CvBuilder implements HasUnsavedChanges {
       default:
         return null;
     }
+  }
+
+  isCollapsed(section: BuilderSectionId): boolean {
+    return this.collapsedSections()[section];
+  }
+
+  setCollapsed(section: BuilderSectionId, collapsed: boolean): void {
+    this.collapsedSections.update((sections) => ({
+      ...sections,
+      [section]: collapsed,
+    }));
+  }
+
+  onSideTabChange(value: string | number | undefined): void {
+    this.activeSideTab.set(value === 'checks' ? 'checks' : 'preview');
+  }
+
+  onIssueSelected(issue: CvHealthIssue): void {
+    const fieldId = issue.fieldId;
+    if (!fieldId) return;
+    if (issue.focusSection && this.isCollapsed(issue.focusSection)) {
+      this.setCollapsed(issue.focusSection, false);
+    }
+    afterNextRender(
+      () => {
+        const element = this.document.getElementById(fieldId);
+        if (!element) return;
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        element.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   onUpgradeClicked(): void {
