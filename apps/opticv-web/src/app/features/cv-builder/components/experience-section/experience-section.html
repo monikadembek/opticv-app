@@ -81,13 +81,16 @@
 
     <div class="bullets">
       <span class="bullets-label">Bullet points</span>
-      @for (bullet of item.bullets ?? []; track $index; let bi = $index) {
+      @for (bullet of item.bullets ?? []; track $index; let bi = $index) { @let
+      hint = hintFor(i, bi);
       <div class="bullet-row">
         <input
           pInputText
           type="text"
           class="bullet-input"
+          [id]="bulletId(i, bi)"
           [attr.aria-label]="'Bullet point ' + (bi + 1)"
+          [attr.aria-describedby]="hint ? hintId(i, bi) : null"
           [ngModel]="bullet"
           (ngModelChange)="updateBullet(i, bi, $event)"
         />
@@ -101,7 +104,17 @@
           <i class="pi pi-times" aria-hidden="true"></i>
         </button>
       </div>
-      }
+      @if (hint) {
+      <div [id]="hintId(i, bi)" class="bullet-hint">
+        <span
+          >{{ hint.wordCount }} {{ hint.wordCount === 1 ? 'word' : 'words'
+          }}</span
+        >
+        @for (badge of hint.badges; track badge) {
+        <span class="bullet-badge">{{ badgeLabels[badge] }}</span>
+        }
+      </div>
+      } }
       <p-button
         label="Add bullet point"
         icon="pi pi-plus"

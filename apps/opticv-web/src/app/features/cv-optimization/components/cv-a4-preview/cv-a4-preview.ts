@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -37,6 +38,7 @@ export class CvA4Preview implements AfterViewInit {
   readonly cv = input.required<CvStructuredData | null>();
   readonly templateId = input.required<CvTemplateId | null>();
   readonly accentColor = input<string>(DEFAULT_ACCENT_COLOR);
+  readonly pageCountChange = output<number>();
 
   readonly pages = signal<number[]>([]);
   readonly measuring = signal<boolean>(true);
@@ -104,6 +106,9 @@ export class CvA4Preview implements AfterViewInit {
             Math.ceil(scrollHeight / CONTENT_HEIGHT_PX),
           );
           this.pages.set(Array.from({ length: count }, (_, i) => i));
+          if (scrollHeight > 0) {
+            this.pageCountChange.emit(count);
+          }
         }
 
         this.measuring.set(false);
