@@ -2280,7 +2280,7 @@ Don't implement the compliance section in the export dialog, as we already have 
 
 ## 141. Add elements of optimization to the CV Builder feature - phase 1 - built in client side cv health checks
 
-**status: in progress**
+**status: done**
 **time: 29.11.2026**
 
 Plan is included in the below file and divided in the 3 phases. For this task just implement the first phase.

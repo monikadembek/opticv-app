@@ -65,6 +65,21 @@ describe('dateRules', () => {
     ]);
   });
 
+  it('does not report end-before-start for a current role with a stale end date', () => {
+    const issues = issuesFor(
+      cvWith([
+        experienceItem({
+          startDate: '2022-05',
+          endDate: '2021-01',
+          current: true,
+        }),
+      ]),
+    );
+    expect(issues.map((i) => [i.ruleId, i.fieldId])).toEqual([
+      ['dates.current-with-end-date', 'exp-current-0'],
+    ]);
+  });
+
   it('reports roles that are not in reverse-chronological order once', () => {
     const issues = issuesFor(
       cvWith([

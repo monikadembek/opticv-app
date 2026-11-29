@@ -26,6 +26,7 @@
 | Unclear `bullet.weak-phrase` "contains" | The phrase matches case-insensitively on word boundaries, anywhere in the bullet. |
 | Unclear `bullet.no-metric` | Only digits count. Spelled-out numbers are not detected. This is accepted. |
 | Unclear band text colour (`--warning` fails AA) | The ring stroke uses `--critical`, `--warning` and `--success`. It is decorative, because the score number is shown as text. The band label text uses Tailwind `text-red-700`, `text-amber-700` and `text-emerald-700`, which all meet 4.5:1 on white. |
+| `dates.end-before-start` on a current role | Skipped for experience items with `current === true`. The stored `endDate` is not rendered (the preview and export show "– Present"), the end-date input is disabled while the role is current, and `dates.current-with-end-date` already flags the leftover value. Raising both would double-count one cause. Covered by a test in `dates.rules.spec.ts`. |
 | Unclear: brief empty-CV report in edit mode | Accepted. The analysis is only visible after loading has finished, and the debounced value catches up 300 ms after the load. |
 
 ---

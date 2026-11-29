@@ -152,7 +152,7 @@ There is no AI, no backend change and no quota usage.
 
 | ruleId | Severity | Condition | Message |
 |---|---|---|---|
-| `dates.end-before-start` | warning | both dates parse and end < start | End date is before start date. |
+| `dates.end-before-start` | warning | both dates parse and end < start. Skipped for experience items with `current === true`: their `endDate` isn't rendered (the preview and export show "– Present"), the end-date input is disabled, and `dates.current-with-end-date` already flags the leftover value | End date is before start date. |
 | `dates.current-with-end-date` | tip | experience `current === true` and `endDate` is not empty | This role is marked as current but has an end date. |
 | `dates.not-reverse-chronological` | warning | experience items (all with a parseable start) are not ordered newest start first; raised once at section level | List your experience from most recent to oldest. |
 | `dates.gap` | tip | gap of more than 6 months between the end of one role and the start of the next-newer role, sorted by start date. An end of "current" or "present" is treated as `today`. Overlaps are ignored | There is a {n}-month gap between {older role} and {newer role}. |
