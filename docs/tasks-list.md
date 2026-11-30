@@ -2288,6 +2288,25 @@ Plan is included in the below file and divided in the 3 phases. For this task ju
 
 ---
 
+## 142. Add elements of optimization to the CV Builder feature - phase 2 - AI micro actions
+
+**status: in progress**
+**time: 29.11.2026-30.11.2026**
+
+Plan is included in the below file and divided in the 3 phases. The phase one has already been implemented. For this task just implement the second phase.
+@docs/cv-builder-optimization-plan.md
+
+---
+
+## 143. Clicking Save button in cv builder page should not navigate away from the page.
+
+**status: todo**
+**time: 30.11.2026**
+
+Currently clicking the Save button in the cv-builder page naviagtes to dashoard page, it should only save cv and not navigate anywhere.
+
+---
+
 ## Automatically delete accounts after 24 months of inactivity
 
 Implement a scheduled cleanup job that checks accounts for inactivity. If account has a 24 months of inactivity it sends an email to user with information that account may be deleted and after 30 days it deletes the account.
