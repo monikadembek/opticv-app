@@ -76,9 +76,17 @@ describe('CoverLetterExportService (browser)', () => {
 
   it('exportToDocx triggers anchor download with cover-letter.docx', async () => {
     const clickSpy = vi.fn();
-    const anchor = { href: '', download: '', click: clickSpy } as unknown as HTMLAnchorElement;
-    vi.spyOn(window.document.body, 'appendChild').mockImplementation(() => anchor);
-    vi.spyOn(window.document.body, 'removeChild').mockImplementation(() => anchor);
+    const anchor = {
+      href: '',
+      download: '',
+      click: clickSpy,
+    } as unknown as HTMLAnchorElement;
+    vi.spyOn(window.document.body, 'appendChild').mockImplementation(
+      () => anchor,
+    );
+    vi.spyOn(window.document.body, 'removeChild').mockImplementation(
+      () => anchor,
+    );
     vi.spyOn(window.document, 'createElement').mockReturnValue(anchor);
 
     await service.exportToDocx('<p>Hello</p>');
@@ -120,9 +128,15 @@ describe('CoverLetterExportService (browser)', () => {
     // TextRun mock returns its opts object; Paragraph receives the array of those objects.
     // Packer.toBlob receives the Document which wraps the paragraphs.
     // The mock TextRun returns opts as-is, so we inspect toBlob call args.
-    const docArg = toBlob.mock.calls[0][0] as { sections: Array<{ children: Array<{ children: unknown[] }> }> };
-    const allChildren = docArg.sections[0].children.flatMap((p) => p.children ?? []);
-    expect(allChildren.some((c) => (c as Record<string, unknown>)['break'] === 1)).toBe(true);
+    const docArg = toBlob.mock.calls[0][0] as {
+      sections: Array<{ children: Array<{ children: unknown[] }> }>;
+    };
+    const allChildren = docArg.sections[0].children.flatMap(
+      (p) => p.children ?? [],
+    );
+    expect(
+      allChildren.some((c) => (c as Record<string, unknown>)['break'] === 1),
+    ).toBe(true);
     void docxModule;
   });
 });

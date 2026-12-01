@@ -7,7 +7,9 @@ describe('CostCalculatorService', () => {
 
   beforeEach(() => {
     service = new CostCalculatorService();
-    warnSpy = jest.spyOn(service['logger'], 'warn').mockImplementation(() => undefined);
+    warnSpy = jest
+      .spyOn(service['logger'], 'warn')
+      .mockImplementation(() => undefined);
   });
 
   it('calculates cost for a known model with normal token counts', () => {

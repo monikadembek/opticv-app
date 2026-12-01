@@ -8,4 +8,5 @@ export const FEATURE_LABELS: Record<LimitedFeature, string> = {
   INTERVIEW_PREP: 'Interview prep generations',
   LINKEDIN: 'LinkedIn content generations',
   CV_BUILDER: 'CV builder creations',
+  CV_ASSIST: 'AI writing assists',
 };

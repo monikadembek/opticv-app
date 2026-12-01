@@ -48,6 +48,10 @@ function interpolate(
 export class PromptService {
   constructor(private readonly prisma: PrismaService) {}
 
+  renderTemplate(template: string, vars: Record<string, string>): string {
+    return interpolate(template, vars);
+  }
+
   buildUserPrompt(template: string, vars: PromptVariables): string {
     const varsMap = vars as unknown as Record<string, string | undefined>;
     const sharedContext = interpolate(SHARED_CONTEXT, varsMap);

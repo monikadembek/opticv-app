@@ -16,7 +16,7 @@ import {
   toObservable,
   toSignal,
 } from '@angular/core/rxjs-interop';
-import { debounceTime, of, switchMap } from 'rxjs';
+import { debounceTime, map, of, switchMap, type Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -41,6 +41,7 @@ import {
   type UsageStatus,
 } from '@opticv/datatypes';
 import { CvApiService } from '../../core/services/cv-api.service';
+import { CvAssistApiService } from '../../core/services/cv-assist-api.service';
 import { CvStore } from '../../core/stores/cv.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
 import { PlanUsageStore } from '../../core/stores/plan-usage.store';
@@ -58,6 +59,15 @@ import {
 import { ExperienceSection } from './components/experience-section/experience-section';
 import { EducationSection } from './components/education-section/education-section';
 import { CvHealthPanel } from './components/cv-health-panel/cv-health-panel';
+import { SuggestionPopover } from './components/suggestion-popover/suggestion-popover';
+import type { SuggestionResult } from './components/suggestion-popover/suggestion-popover.types';
+import {
+  appendSkills,
+  buildSkillsRequest,
+  buildSummaryRequest,
+  canSuggestSkills,
+  canWriteSummary,
+} from './utils/cv-assist';
 import {
   SUMMARY_HINT_ID,
   SUMMARY_MAX_WORDS,
@@ -123,6 +133,7 @@ type EntryLimitBlock =
     DatePipe,
     TabsModule,
     CvHealthPanel,
+    SuggestionPopover,
   ],
   templateUrl: './cv-builder.html',
   styleUrl: './cv-builder.css',
@@ -137,6 +148,7 @@ export class CvBuilder implements HasUnsavedChanges {
   private readonly location = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cvApiService = inject(CvApiService);
+  private readonly cvAssistApi = inject(CvAssistApiService);
   private readonly cvStore = inject(CvStore);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
@@ -237,6 +249,42 @@ export class CvBuilder implements HasUnsavedChanges {
     const issues = report.issues.length;
     return `Checks, score ${report.score} out of 100, ${issues} ${issues === 1 ? 'issue' : 'issues'}`;
   });
+  readonly canAssistSummary = computed(() => canWriteSummary(this.mergedCv()));
+  readonly canAssistSkills = computed(() => canSuggestSkills(this.mergedCv()));
+  readonly summaryAssistLabel = computed(() =>
+    this.summary()?.trim() ? 'Improve summary' : 'Write summary',
+  );
+  // The accessible name starts with the visible label (WCAG 2.5.3 Label in Name).
+  readonly summaryAssistAriaLabel = computed(
+    () => `${this.summaryAssistLabel()} with AI suggestions`,
+  );
+  readonly summaryUndo = signal<{ previous: string | null } | null>(null);
+  readonly skillsUndo = signal<{ previous: string } | null>(null);
+  private readonly skillsSessionOpen = signal(false);
+
+  readonly summaryRequestFn = (): Observable<SuggestionResult> =>
+    this.cvAssistApi
+      .assist('summary', buildSummaryRequest(this.mergedCv()))
+      .pipe(
+        map(
+          ({ variants }): SuggestionResult => ({
+            kind: 'variants',
+            items: variants.map((variant) => ({
+              text: variant.text,
+              label: variant.angle,
+              hasPlaceholder: false,
+            })),
+          }),
+        ),
+      );
+
+  readonly skillsRequestFn = (): Observable<SuggestionResult> =>
+    this.cvAssistApi
+      .assist('skills', buildSkillsRequest(this.mergedCv()))
+      .pipe(
+        map(({ skills }): SuggestionResult => ({ kind: 'skills', skills })),
+      );
+
   readonly summaryHintId = SUMMARY_HINT_ID;
   readonly summaryRange = `${SUMMARY_MIN_WORDS}–${SUMMARY_MAX_WORDS}`;
 
@@ -405,6 +453,49 @@ export class CvBuilder implements HasUnsavedChanges {
           );
         },
       });
+  }
+
+  onSummaryInput(value: string): void {
+    this.summaryUndo.set(null);
+    this.summary.set(value);
+  }
+
+  applySummarySuggestion(text: string): void {
+    this.summaryUndo.set({ previous: this.summary() });
+    this.summary.set(text);
+  }
+
+  undoSummary(): void {
+    const undo = this.summaryUndo();
+    if (!undo) return;
+    this.summaryUndo.set(null);
+    this.summary.set(undo.previous);
+  }
+
+  onSkillsInput(value: string): void {
+    this.skillsUndo.set(null);
+    this.skillsSessionOpen.set(false);
+    this.skillsText.set(value);
+  }
+
+  addSuggestedSkills(skills: string[]): void {
+    if (!this.skillsSessionOpen()) {
+      this.skillsUndo.set({ previous: this.skillsText() });
+      this.skillsSessionOpen.set(true);
+    }
+    this.skillsText.set(appendSkills(this.skillsText(), skills));
+  }
+
+  endSkillsSession(): void {
+    this.skillsSessionOpen.set(false);
+  }
+
+  undoSkills(): void {
+    const undo = this.skillsUndo();
+    if (!undo) return;
+    this.skillsUndo.set(null);
+    this.skillsSessionOpen.set(false);
+    this.skillsText.set(undo.previous);
   }
 
   updateContactField(field: keyof CvContactInfo, value: string): void {

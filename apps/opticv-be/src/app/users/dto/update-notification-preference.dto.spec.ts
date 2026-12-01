@@ -34,9 +34,9 @@ describe('UpdateNotificationPreferenceDto', () => {
     const errors = await validate(dto);
 
     expect(errors).not.toHaveLength(0);
-    expect(errors.find((e) => e.property === 'type')?.constraints).toHaveProperty(
-      'isIn',
-    );
+    expect(
+      errors.find((e) => e.property === 'type')?.constraints,
+    ).toHaveProperty('isIn');
   });
 
   it('fails validation for a non-boolean enabled value', async () => {
@@ -61,8 +61,8 @@ describe('UpdateNotificationPreferenceDto', () => {
     const errors = await validate(dto);
 
     expect(errors).not.toHaveLength(0);
-    expect(errors.find((e) => e.property === 'type')?.constraints).toHaveProperty(
-      'isIn',
-    );
+    expect(
+      errors.find((e) => e.property === 'type')?.constraints,
+    ).toHaveProperty('isIn');
   });
 });

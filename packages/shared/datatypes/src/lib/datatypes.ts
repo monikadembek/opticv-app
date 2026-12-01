@@ -79,7 +79,8 @@ export type LimitedFeature =
   | 'COVER_LETTER'
   | 'INTERVIEW_PREP'
   | 'LINKEDIN'
-  | 'CV_BUILDER';
+  | 'CV_BUILDER'
+  | 'CV_ASSIST';
 
 export type TierLimits = {
   features: Record<LimitedFeature, number>;
@@ -98,6 +99,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
       INTERVIEW_PREP: 1,
       LINKEDIN: 1,
       CV_BUILDER: 1,
+      CV_ASSIST: 5,
     },
     maxStoredCvs: 1,
     allowedTemplates: ['default', 'classic'],
@@ -109,6 +111,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
       INTERVIEW_PREP: 10,
       LINKEDIN: 10,
       CV_BUILDER: 5,
+      CV_ASSIST: 50,
     },
     maxStoredCvs: 30,
     allowedTemplates: 'ALL',
@@ -120,6 +123,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
       INTERVIEW_PREP: 30,
       LINKEDIN: 30,
       CV_BUILDER: 10,
+      CV_ASSIST: 100,
     },
     maxStoredCvs: 50,
     allowedTemplates: 'ALL',
@@ -640,4 +644,75 @@ export type SummaryUserState = {
 export type CoverLetterUserState = {
   selectedVariant: CoverLetterHookType | null;
   editedContent: string | null;
+};
+
+export const CV_ASSIST_ACTIONS = ['bullet', 'summary', 'skills'] as const;
+export type CvAssistAction = (typeof CV_ASSIST_ACTIONS)[number];
+
+export const CV_ASSIST_LIMITS = {
+  bulletMaxChars: 500,
+  roleFieldMaxChars: 150,
+  siblingBulletsMax: 10,
+  summaryMaxChars: 2000,
+  summaryRolesMax: 5,
+  summaryBulletsPerRoleMax: 3,
+  summarySkillsMax: 40,
+  skillMaxChars: 60,
+  skillsCurrentMax: 60,
+  skillsRoleTitlesMax: 10,
+  skillsBulletsMax: 30,
+  variantsMax: 3,
+  suggestedSkillsMax: 12,
+  angleMaxChars: 60,
+  minBulletWords: 3,
+} as const;
+
+export type AssistBulletRequest = {
+  bullet: string;
+  roleTitle: string | null;
+  company: string | null;
+  siblingBullets: string[];
+};
+
+export type AssistBulletVariant = { text: string; hasPlaceholder: boolean };
+
+export type AssistBulletResponse = { variants: AssistBulletVariant[] };
+
+export type AssistSummaryExperience = {
+  title: string | null;
+  company: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  current: boolean;
+  bullets: string[];
+};
+
+export type AssistSummaryRequest = {
+  currentSummary: string | null;
+  experience: AssistSummaryExperience[];
+  skills: string[];
+};
+
+export type AssistSummaryVariant = { angle: string; text: string };
+
+export type AssistSummaryResponse = { variants: AssistSummaryVariant[] };
+
+export type AssistSkillsRequest = {
+  currentSkills: string[];
+  roleTitles: string[];
+  bullets: string[];
+};
+
+export type AssistSkillsResponse = { skills: string[] };
+
+export type CvAssistRequestMap = {
+  bullet: AssistBulletRequest;
+  summary: AssistSummaryRequest;
+  skills: AssistSkillsRequest;
+};
+
+export type CvAssistResponseMap = {
+  bullet: AssistBulletResponse;
+  summary: AssistSummaryResponse;
+  skills: AssistSkillsResponse;
 };

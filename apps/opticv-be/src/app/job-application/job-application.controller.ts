@@ -20,7 +20,11 @@ import {
 import { SupabaseGuard } from '../auth/supabase.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { UserModel } from '../../generated/prisma/models.js';
-import type { JobApplicationListResponse, JobApplicationResponse, JobApplicationWithCv } from '@opticv/datatypes';
+import type {
+  JobApplicationListResponse,
+  JobApplicationResponse,
+  JobApplicationWithCv,
+} from '@opticv/datatypes';
 import { JobApplicationService } from './job-application.service';
 import { CreateJobApplicationDto } from './dto/create-job-application.dto';
 import { UpdateJobApplicationDto } from './dto/update-job-application.dto';
@@ -41,7 +45,11 @@ export class JobApplicationController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a job application' })
-  @ApiResponse({ status: 201, type: JobApplicationResponseDto, description: 'Job application created' })
+  @ApiResponse({
+    status: 201,
+    type: JobApplicationResponseDto,
+    description: 'Job application created',
+  })
   @ApiResponse({ status: 400, description: 'Invalid input' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   create(
@@ -53,7 +61,11 @@ export class JobApplicationController {
 
   @Get()
   @ApiOperation({ summary: 'List job applications with pagination' })
-  @ApiResponse({ status: 200, type: JobApplicationListResponseDto, description: 'Paginated list of job applications' })
+  @ApiResponse({
+    status: 200,
+    type: JobApplicationListResponseDto,
+    description: 'Paginated list of job applications',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(
     @Query() query: JobApplicationQueryDto,
@@ -64,7 +76,11 @@ export class JobApplicationController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a single job application' })
-  @ApiResponse({ status: 200, type: JobApplicationResponseDto, description: 'Job application details' })
+  @ApiResponse({
+    status: 200,
+    type: JobApplicationResponseDto,
+    description: 'Job application details',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Job application not found' })
   findOne(
@@ -77,7 +93,11 @@ export class JobApplicationController {
   @Patch(':id/ats-score')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Update ATS score for a job application' })
-  @ApiResponse({ status: 200, type: JobApplicationResponseDto, description: 'ATS score updated' })
+  @ApiResponse({
+    status: 200,
+    type: JobApplicationResponseDto,
+    description: 'ATS score updated',
+  })
   @ApiResponse({ status: 400, description: 'Invalid score' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Job application not found' })
@@ -92,7 +112,11 @@ export class JobApplicationController {
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Update a job application' })
-  @ApiResponse({ status: 200, type: JobApplicationResponseDto, description: 'Job application updated' })
+  @ApiResponse({
+    status: 200,
+    type: JobApplicationResponseDto,
+    description: 'Job application updated',
+  })
   @ApiResponse({ status: 400, description: 'Invalid input' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Job application not found' })

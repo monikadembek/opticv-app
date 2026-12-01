@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { PromptType } from '../src/generated/prisma/enums.js';
+import { ASSIST_PROMPT_SEEDS } from './seeds/assist-prompts.seed.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({
@@ -418,7 +419,8 @@ Also calculate an overall keyword match score (percentage of important job descr
               },
               targetTitle: {
                 type: 'string',
-                description: 'The target job title provided in the shared context',
+                description:
+                  'The target job title provided in the shared context',
               },
               matchLevel: {
                 type: 'string',
@@ -1513,6 +1515,7 @@ Provide:
       },
     },
   },
+  ...ASSIST_PROMPT_SEEDS,
 ] as const;
 
 async function main() {

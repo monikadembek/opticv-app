@@ -88,7 +88,9 @@ function makeAutopsyResult(
   };
 }
 
-function makeSelections(overrides: Partial<UserSelections> = {}): UserSelections {
+function makeSelections(
+  overrides: Partial<UserSelections> = {},
+): UserSelections {
   return {
     selectedSummaryAngle: null,
     customSummaryText: null,
@@ -116,7 +118,11 @@ function makeBulletUpgradeResult(rewriteCount: number): BulletUpgradeResult {
     positions: [{ company: 'Acme', title: 'Dev', bullets }],
     missingBulletSuggestions: [],
     overallNotes: '',
-    verbDiversityCheck: { uniqueVerbsUsed: 1, totalBullets: rewriteCount, diverseEnough: true },
+    verbDiversityCheck: {
+      uniqueVerbsUsed: 1,
+      totalBullets: rewriteCount,
+      diverseEnough: true,
+    },
   };
 }
 
@@ -147,7 +153,10 @@ describe('recomputeKeywordGapResult', () => {
 
   it('4: score never below original', () => {
     const original = makeKeywordGapResult();
-    const result = recomputeKeywordGapResult(original, ['TypeScript', 'Docker']);
+    const result = recomputeKeywordGapResult(original, [
+      'TypeScript',
+      'Docker',
+    ]);
     expect(result.matchScore).toBeGreaterThanOrEqual(original.matchScore);
   });
 
@@ -309,7 +318,21 @@ describe('recomputeAtsProjection', () => {
   });
 
   it('2: keyword issue credited when keywords selected', () => {
-    const autopsy = makeAutopsyResult({ issues: [{ id: 'kw-1', category: 'keywords', severity: 'high', title: 'Missing keywords', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 5 }] });
+    const autopsy = makeAutopsyResult({
+      issues: [
+        {
+          id: 'kw-1',
+          category: 'keywords',
+          severity: 'high',
+          title: 'Missing keywords',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 5,
+        },
+      ],
+    });
     const result = recomputeAtsProjection(
       autopsy,
       makeSelections({ selectedKeywords: ['TypeScript'] }),
@@ -324,7 +347,19 @@ describe('recomputeAtsProjection', () => {
     const autopsy = makeAutopsyResult({
       overallScore: 50,
       predictedScoreAfterFixes: 80,
-      issues: [{ id: 'kw-1', category: 'keywords', severity: 'high', title: 'K', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 }],
+      issues: [
+        {
+          id: 'kw-1',
+          category: 'keywords',
+          severity: 'high',
+          title: 'K',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+      ],
     });
     const result = recomputeAtsProjection(
       autopsy,
@@ -340,13 +375,32 @@ describe('recomputeAtsProjection', () => {
     const autopsy = makeAutopsyResult({
       overallScore: 50,
       predictedScoreAfterFixes: 80,
-      issues: [{ id: 'ct-1', category: 'content', severity: 'medium', title: 'C', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 20 }],
+      issues: [
+        {
+          id: 'ct-1',
+          category: 'content',
+          severity: 'medium',
+          title: 'C',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 20,
+        },
+      ],
     });
     const bulletResult = makeBulletUpgradeResult(2);
     const selections = makeSelections({
-      selectedBullets: [{ company: 'Acme', title: 'Dev', originalText: 'Bullet 0' }],
+      selectedBullets: [
+        { company: 'Acme', title: 'Dev', originalText: 'Bullet 0' },
+      ],
     });
-    const result = recomputeAtsProjection(autopsy, selections, bulletResult, []);
+    const result = recomputeAtsProjection(
+      autopsy,
+      selections,
+      bulletResult,
+      [],
+    );
     // projected = 50 + 20 * (1/2) = 60
     expect(result).toBe(60);
   });
@@ -355,11 +409,30 @@ describe('recomputeAtsProjection', () => {
     const autopsy = makeAutopsyResult({
       overallScore: 50,
       predictedScoreAfterFixes: 80,
-      issues: [{ id: 'ct-1', category: 'content', severity: 'medium', title: 'C', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 20 }],
+      issues: [
+        {
+          id: 'ct-1',
+          category: 'content',
+          severity: 'medium',
+          title: 'C',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 20,
+        },
+      ],
     });
     const bulletResult = makeBulletUpgradeResult(2);
-    const selections = makeSelections({ selectedSummaryAngle: 'achievement_led' });
-    const result = recomputeAtsProjection(autopsy, selections, bulletResult, []);
+    const selections = makeSelections({
+      selectedSummaryAngle: 'achievement_led',
+    });
+    const result = recomputeAtsProjection(
+      autopsy,
+      selections,
+      bulletResult,
+      [],
+    );
     // projected = 50 + 20 * max(0, 1) = 70
     expect(result).toBe(70);
   });
@@ -368,7 +441,19 @@ describe('recomputeAtsProjection', () => {
     const autopsy = makeAutopsyResult({
       overallScore: 50,
       predictedScoreAfterFixes: 55,
-      issues: [{ id: 'kw-1', category: 'keywords', severity: 'critical', title: 'K', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 100 }],
+      issues: [
+        {
+          id: 'kw-1',
+          category: 'keywords',
+          severity: 'critical',
+          title: 'K',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 100,
+        },
+      ],
     });
     const result = recomputeAtsProjection(
       autopsy,
@@ -400,11 +485,61 @@ describe('recomputeAtsProjection', () => {
       overallScore: 50,
       predictedScoreAfterFixes: 80,
       issues: [
-        { id: 'p-1', category: 'parsing', severity: 'low', title: 'P', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 },
-        { id: 'f-1', category: 'formatting', severity: 'low', title: 'F', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 },
-        { id: 's-1', category: 'structure', severity: 'low', title: 'S', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 },
-        { id: 'l-1', category: 'length', severity: 'low', title: 'L', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 },
-        { id: 'c-1', category: 'contact', severity: 'low', title: 'C', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 },
+        {
+          id: 'p-1',
+          category: 'parsing',
+          severity: 'low',
+          title: 'P',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+        {
+          id: 'f-1',
+          category: 'formatting',
+          severity: 'low',
+          title: 'F',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+        {
+          id: 's-1',
+          category: 'structure',
+          severity: 'low',
+          title: 'S',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+        {
+          id: 'l-1',
+          category: 'length',
+          severity: 'low',
+          title: 'L',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+        {
+          id: 'c-1',
+          category: 'contact',
+          severity: 'low',
+          title: 'C',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
       ],
     });
     const result = recomputeAtsProjection(
@@ -420,7 +555,19 @@ describe('recomputeAtsProjection', () => {
     const autopsy = makeAutopsyResult({
       overallScore: 50,
       predictedScoreAfterFixes: 80,
-      issues: [{ id: 'p-1', category: 'parsing', severity: 'low', title: 'P', quotedText: '', location: '', whyItMatters: '', fix: '', estimatedImpact: 10 }],
+      issues: [
+        {
+          id: 'p-1',
+          category: 'parsing',
+          severity: 'low',
+          title: 'P',
+          quotedText: '',
+          location: '',
+          whyItMatters: '',
+          fix: '',
+          estimatedImpact: 10,
+        },
+      ],
     });
     const result = recomputeAtsProjection(
       autopsy,

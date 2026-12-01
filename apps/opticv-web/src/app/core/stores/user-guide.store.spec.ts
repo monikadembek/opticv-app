@@ -26,7 +26,10 @@ describe('UserGuideStore', () => {
   });
 
   it('reads existing seenByEmail from localStorage on init', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ 'a@example.com': true }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ 'a@example.com': true }),
+    );
 
     const store = setup();
 
@@ -42,7 +45,10 @@ describe('UserGuideStore', () => {
   });
 
   it('does not read localStorage on the server', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ 'a@example.com': true }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ 'a@example.com': true }),
+    );
 
     const store = setup('server');
 

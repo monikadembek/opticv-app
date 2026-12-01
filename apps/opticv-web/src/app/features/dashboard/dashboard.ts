@@ -255,7 +255,10 @@ export class Dashboard implements OnInit {
   }
 
   onUpgradeClicked(
-    place: 'usage_meter_optimizations' | 'usage_meter_cv_builder',
+    place:
+      | 'usage_meter_optimizations'
+      | 'usage_meter_cv_builder'
+      | 'usage_meter_cv_assist',
   ): void {
     posthog.capture('upgrade_cta_clicked', { page: 'dashboard', place });
   }

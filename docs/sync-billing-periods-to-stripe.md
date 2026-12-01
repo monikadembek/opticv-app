@@ -36,7 +36,10 @@ No subscription-lifecycle service exists yet (`StripeService` is Stripe-webhook-
   ```ts
   @Injectable()
   export class SubscriptionService {
-    freeTierCycleFrom(now = new Date()): { currentPeriodStart: Date; currentPeriodEnd: null } {
+    freeTierCycleFrom(now = new Date()): {
+      currentPeriodStart: Date;
+      currentPeriodEnd: null;
+    } {
       return { currentPeriodStart: now, currentPeriodEnd: null };
     }
   }
@@ -46,6 +49,7 @@ No subscription-lifecycle service exists yet (`StripeService` is Stripe-webhook-
 - Register `SubscriptionModule` in `app.module.ts` imports, and in `UsersModule`/`StripeModule` imports (both need `SubscriptionService` injected).
 
 **Call sites using the helper:**
+
 - `UsersService.upsertUser` (users.service.ts:34-53) — only in the `create` branch of the `subscription.upsert`, add `...this.subscriptionService.freeTierCycleFrom()`. The `update: {}` branch stays untouched — existing rows (FREE or paid) must never be overwritten on every authenticated request.
 - `StripeService.handleSubscriptionDeleted` (stripe.service.ts:361-396) — when a subscription is canceled and the user drops back to FREE, add `...this.subscriptionService.freeTierCycleFrom()` to the `update` payload alongside the existing `tier: 'FREE', status: 'CANCELED', ...` fields, so the user gets `currentPeriodStart = now()`, `currentPeriodEnd = null` instead of keeping stale Stripe dates.
 
@@ -73,6 +77,7 @@ getQuotaStatus(userId: string, tier: SubscriptionTier, periodStart: Date, period
 ### 6. Frontend — `apps/opticv-web/src/app/features/settings/`
 
 **`settings.html`** — the renewal sentence block, sourced from `userProfile.value()?.subscription` via `subscriptionRenewal`, now only ever renders for paid tiers:
+
 - Paid tier, active (`cancelAtPeriodEnd === false`) → "Your PRO plan renews on {currentPeriodEnd}"
 - Paid tier, `cancelAtPeriodEnd === true` → "Your PRO plan will end on {currentPeriodEnd}"
 - FREE tier → **no sentence at all** (FREE's `currentPeriodEnd` is always `null`, and the computed signal returns `null` whenever `currentPeriodEnd` is null — this falls out automatically, no FREE-specific branch needed)
@@ -106,14 +111,17 @@ readonly subscriptionRenewal = computed<{ tier: string; verb: string; date: stri
 ## Files
 
 **New:**
+
 - `apps/opticv-be/src/app/subscription/subscription.module.ts`
 - `apps/opticv-be/src/app/subscription/subscription.service.ts` (+ `.spec.ts`)
 - `apps/opticv-be/prisma/migrations/<timestamp>_backfill_free_tier_period_dates/migration.sql`
 
 **Deleted (originally planned as new, then removed):**
+
 - `apps/opticv-be/src/app/subscription/free-tier-renewal.cron.ts` (+ `.spec.ts`)
 
 **Changed:**
+
 - `apps/opticv-be/src/app/quota/quota.service.ts` (+ spec)
 - `apps/opticv-be/src/app/optimization/optimization.service.ts` (+ spec)
 - `apps/opticv-be/src/app/users/users.service.ts`, `users.module.ts` (+ spec)

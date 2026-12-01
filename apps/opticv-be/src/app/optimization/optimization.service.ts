@@ -34,6 +34,9 @@ const PROMPT_TYPE_TO_FEATURE: Record<PromptType, LimitedFeature> = {
   [PromptType.COVER_LETTER]: 'COVER_LETTER',
   [PromptType.INTERVIEW_PREP]: 'INTERVIEW_PREP',
   [PromptType.LINKEDIN_REWRITE]: 'LINKEDIN',
+  [PromptType.ASSIST_BULLET]: 'CV_ASSIST',
+  [PromptType.ASSIST_SUMMARY]: 'CV_ASSIST',
+  [PromptType.ASSIST_SKILLS]: 'CV_ASSIST',
 };
 
 @Injectable()

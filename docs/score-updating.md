@@ -70,6 +70,7 @@ UserSelections { selectedSummaryAngle, customSummaryText, selectedBullets[], sel
 ## Trade-off analysis (the two scores are NOT equally derivable)
 
 ### Keyword score — fully deterministic, near-exact
+
 `matchScoreBreakdown` (matched/total for required & preferred) plus each missing keyword's
 `isRequired` flag means applying a missing keyword moves it from "missing" → "matched",
 and the score can be recomputed exactly the way the backend framed it. Only unknown is the
@@ -77,6 +78,7 @@ exact required-vs-preferred **weighting**; it can be back-solved from the origin
 breakdown. Low risk, directionally and numerically trustworthy.
 
 ### ATS score — only a projection, not a real re-score
+
 `overallScore` is a holistic LLM judgment with **no breakdown**. The only local signals are
 per-issue `estimatedImpact` and `predictedScoreAfterFixes`. There's also **no field linking a
 selection to a specific issue**, so any mapping is heuristic. Result: an upper-bound,
@@ -105,6 +107,7 @@ as the user toggles selections (same reactivity that already drives `mergedCv`).
 ### 1. New util: `apps/opticv-web/.../utils/recompute-scores.ts`
 
 `recomputeKeywordGapResult(original: KeywordGapResult, selectedKeywords: string[]): KeywordGapResult`
+
 - `structuredClone` the original.
 - For each selected keyword found in `missingKeywords`, increment `requiredMatched` (if
   `isRequired`) else `preferredMatched`, clamped to the corresponding `*Total`.
@@ -115,6 +118,7 @@ as the user toggles selections (same reactivity that already drives `mergedCv`).
   optionally move applied entries missing→matched for list consistency.
 
 `recomputeAtsProjection(original: ResumeAutopsyResult, mergedCv, selections, ...): number`
+
 - Returns a **projected integer**, not a mutated result.
 - Start at `overallScore`; add `estimatedImpact` for issues heuristically "addressed":
   - `category === 'keywords'` → credited proportionally to fraction of missing keywords applied.
@@ -153,14 +157,14 @@ etc. already update the source signals.
 
 ### Critical files
 
-| File | Change |
-|------|--------|
-| `apps/opticv-web/.../utils/recompute-scores.ts` | **New** — `recomputeKeywordGapResult`, `recomputeAtsProjection` |
-| `apps/opticv-web/.../cv-optimization.ts` | Add `recomputedKeywordGapResult`, `liveKeywordScore`, `projectedAtsScore` |
-| `apps/opticv-web/.../cv-optimization.html` | Rebind keyword `[result]`; add `[projectedScore]`; sidebar `[keywordScore]` |
-| `apps/opticv-web/.../components/ats-score/ats-score.ts` | Add `projectedScore` input |
-| `apps/opticv-web/.../components/ats-score/ats-score.html` | Second ring → projected value + "estimate" label when present |
-| `apps/opticv-web/.../utils/recompute-scores.spec.ts` | **New** — unit tests |
+| File                                                      | Change                                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `apps/opticv-web/.../utils/recompute-scores.ts`           | **New** — `recomputeKeywordGapResult`, `recomputeAtsProjection`             |
+| `apps/opticv-web/.../cv-optimization.ts`                  | Add `recomputedKeywordGapResult`, `liveKeywordScore`, `projectedAtsScore`   |
+| `apps/opticv-web/.../cv-optimization.html`                | Rebind keyword `[result]`; add `[projectedScore]`; sidebar `[keywordScore]` |
+| `apps/opticv-web/.../components/ats-score/ats-score.ts`   | Add `projectedScore` input                                                  |
+| `apps/opticv-web/.../components/ats-score/ats-score.html` | Second ring → projected value + "estimate" label when present               |
+| `apps/opticv-web/.../utils/recompute-scores.spec.ts`      | **New** — unit tests                                                        |
 
 `keyword-gap.*` and `optim-sidebar` need no internal changes.
 
@@ -208,9 +212,10 @@ When the user makes selections (accepts bullet rewrites, selects keywords, picks
 2. For each selected keyword that appears in `missingKeywords`, increment either `requiredMatched` or `preferredMatched` in the breakdown (capped at the respective total).
 3. **Back-solve the weight `w`** — the original score was computed as `w * (reqMatched/reqTotal) + (1-w) * (prefMatched/prefTotal)`. Since we don't know `w` directly, we rearrange the formula to solve for it from the known original score and original ratios. This ensures our updated score uses the same weighting the AI used.
 4. Apply the same formula with the new (incremented) breakdown to get the new score.
-5. Clamp: the new score can never be *lower* than the original.
+5. Clamp: the new score can never be _lower_ than the original.
 
 **Where it flows:**
+
 - `cv-optimization.ts` has a `recomputedKeywordGapResult` computed signal that calls this function whenever `keywordGapResult` or `selections().selectedKeywords` changes.
 - `liveKeywordScore` extracts just the `matchScore` from it.
 - The sidebar receives `liveKeywordScore()` instead of the static `keywordScore()`.
@@ -237,6 +242,7 @@ When the user makes selections (accepts bullet rewrites, selects keywords, picks
 6. If the rounded result equals `overallScore` (no meaningful change), return `null`.
 
 **Where it flows:**
+
 - `cv-optimization.ts` has a `projectedAtsScore` computed signal.
 - The `app-ats-score` component receives `[projectedScore]="projectedAtsScore()"`.
 - Inside `ats-score.ts`, a `secondRing` computed decides what the second ring shows:
@@ -248,10 +254,10 @@ When the user makes selections (accepts bullet rewrites, selects keywords, picks
 
 ### Summary of what updates when
 
-| User action | What changes |
-|---|---|
-| Selects a keyword | Sidebar keyword score, keyword gap breakdown panel |
-| Accepts a bullet rewrite | ATS second ring shifts toward projection |
-| Adds a missing bullet suggestion | ATS second ring shifts toward projection |
-| Selects a summary variant | ATS second ring shifts toward projection |
-| Clears all selections | Everything reverts; ATS ring shows "After Fixes" again |
+| User action                      | What changes                                           |
+| -------------------------------- | ------------------------------------------------------ |
+| Selects a keyword                | Sidebar keyword score, keyword gap breakdown panel     |
+| Accepts a bullet rewrite         | ATS second ring shifts toward projection               |
+| Adds a missing bullet suggestion | ATS second ring shifts toward projection               |
+| Selects a summary variant        | ATS second ring shifts toward projection               |
+| Clears all selections            | Everything reverts; ATS ring shows "After Fixes" again |

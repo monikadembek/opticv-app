@@ -16,15 +16,15 @@ When a keyword with `experience_bullet` placement is selected (checkbox checked)
 
 ## Files to modify
 
-| File | Change |
-|------|--------|
-| `packages/shared/datatypes/src/lib/datatypes.ts` | Add `keywordBulletPositions?` to `BulletUserState` |
-| `apps/opticv-web/src/app/features/cv-optimization/components/keyword-gap/keyword-gap.ts` | Add 2 inputs, 1 output, 2 helper methods |
+| File                                                                                       | Change                                                                                 |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `packages/shared/datatypes/src/lib/datatypes.ts`                                           | Add `keywordBulletPositions?` to `BulletUserState`                                     |
+| `apps/opticv-web/src/app/features/cv-optimization/components/keyword-gap/keyword-gap.ts`   | Add 2 inputs, 1 output, 2 helper methods                                               |
 | `apps/opticv-web/src/app/features/cv-optimization/components/keyword-gap/keyword-gap.html` | Render position `<select>` when keyword is selected + placement is `experience_bullet` |
-| `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.ts` | Add signal, computed, handler, hydration, persistence, pass to `applySelectionsToCV` |
-| `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.html` | Wire 2 new inputs + 1 new output on `<app-keyword-gap>` |
-| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.ts` | Add `keywordBulletPositions` param; handle `experience_bullet` branch |
-| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.spec.ts` | Add test cases for new branch |
+| `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.ts`                      | Add signal, computed, handler, hydration, persistence, pass to `applySelectionsToCV`   |
+| `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.html`                    | Wire 2 new inputs + 1 new output on `<app-keyword-gap>`                                |
+| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.ts`               | Add `keywordBulletPositions` param; handle `experience_bullet` branch                  |
+| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.spec.ts`          | Add test cases for new branch                                                          |
 
 ---
 
@@ -43,17 +43,20 @@ Optional for backwards compatibility with stored payloads that predate this chan
 ### 2. `keyword-gap.ts` — new inputs, output, helpers
 
 **New inputs:**
+
 ```typescript
 readonly experiencePositions = input<string[]>([]);
 readonly keywordBulletPositions = input<Map<string, string>>(new Map());
 ```
 
 **New output:**
+
 ```typescript
 readonly keywordBulletPositionSelected = output<{ keyword: string; forPosition: string }>();
 ```
 
 **New helper methods:**
+
 ```typescript
 getKeywordPosition(keyword: string): string {
   return this.keywordBulletPositions().get(keyword) ?? '';
@@ -71,27 +74,32 @@ onPositionChange(keyword: string, forPosition: string): void {
 Apply to both keyword list sections (`missingLikelyHas` and `missingGenuinelyLacks`). Render immediately after the `@if (isEditingKeyword...)` edit section block, before the `<p class="recommendation">`:
 
 ```html
-@if (isSelected(item.keyword) && item.suggestedPlacement === 'experience_bullet') {
-  <div class="mt-2 flex items-center gap-2">
-    <label [for]="'kw-pos-' + item.keyword" class="text-xs text-surface-600 shrink-0">
-      Add to position:
-    </label>
-    <select
-      [id]="'kw-pos-' + item.keyword"
-      class="text-sm border border-(--border-subtle) rounded px-2 py-1 flex-1 bg-white"
-      [value]="getKeywordPosition(item.keyword)"
-      (change)="onPositionChange(item.keyword, $any($event.target).value)"
-    >
-      <option value="">— pick a position —</option>
-      @for (pos of experiencePositions(); track pos) {
-        <option [value]="pos">{{ pos }}</option>
-      }
-    </select>
-  </div>
-  @if (!getKeywordPosition(item.keyword)) {
-    <p class="text-xs text-amber-600 mt-1">Pick a position to include this in your CV.</p>
-  }
-}
+@if (isSelected(item.keyword) && item.suggestedPlacement ===
+'experience_bullet') {
+<div class="mt-2 flex items-center gap-2">
+  <label
+    [for]="'kw-pos-' + item.keyword"
+    class="text-xs text-surface-600 shrink-0"
+  >
+    Add to position:
+  </label>
+  <select
+    [id]="'kw-pos-' + item.keyword"
+    class="text-sm border border-(--border-subtle) rounded px-2 py-1 flex-1 bg-white"
+    [value]="getKeywordPosition(item.keyword)"
+    (change)="onPositionChange(item.keyword, $any($event.target).value)"
+  >
+    <option value="">— pick a position —</option>
+    @for (pos of experiencePositions(); track pos) {
+    <option [value]="pos">{{ pos }}</option>
+    }
+  </select>
+</div>
+@if (!getKeywordPosition(item.keyword)) {
+<p class="text-xs text-amber-600 mt-1">
+  Pick a position to include this in your CV.
+</p>
+} }
 ```
 
 The picker appears only when the keyword is selected. Unchecking hides it. The position assignment is retained in the map if the user re-checks.
@@ -101,11 +109,13 @@ The picker appears only when the keyword is selected. Unchecking hides it. The p
 ### 4. `cv-optimization.ts` — signal, computed, handler, hydration, persistence
 
 **New signal** (after `keywordEdits`):
+
 ```typescript
 readonly keywordBulletPositions = signal<Map<string, string>>(new Map());
 ```
 
 **New computed** (after `keywordGapResult`):
+
 ```typescript
 readonly experiencePositionLabels = computed<string[]>(() =>
   (this.cvStructuredData()?.experience ?? []).map(
@@ -117,11 +127,13 @@ readonly experiencePositionLabels = computed<string[]>(() =>
 **Update `mergedCv` computed** — add `this.keywordBulletPositions()` as the new last argument to `applySelectionsToCV`.
 
 **Reset in `runOptimization()`**:
+
 ```typescript
 this.keywordBulletPositions.set(new Map());
 ```
 
 **New handler**:
+
 ```typescript
 onKeywordBulletPositionSelected(event: { keyword: string; forPosition: string }): void {
   this.keywordBulletPositions.update((map) => {
@@ -138,6 +150,7 @@ onKeywordBulletPositionSelected(event: { keyword: string; forPosition: string })
 ```
 
 **Hydration** in `loadStoredOptimization()` inside the `BULLET_UPGRADE` block, after keyword edits hydration:
+
 ```typescript
 const kwBulletPosMap = new Map<string, string>();
 for (const p of state.keywordBulletPositions ?? []) {
@@ -147,6 +160,7 @@ this.keywordBulletPositions.set(kwBulletPosMap);
 ```
 
 **Persistence** in `persistBulletState()` inside `buildAndSave()`, alongside `keywordEditsArr`:
+
 ```typescript
 const keywordBulletPositionsArr: Array<{ keyword: string; forPosition: string }> = [];
 for (const [keyword, forPosition] of this.keywordBulletPositions()) {
@@ -162,7 +176,8 @@ keywordBulletPositions: keywordBulletPositionsArr,
 
 ```html
 <app-keyword-gap
-  ...existing bindings...
+  ...existing
+  bindings...
   [experiencePositions]="experiencePositionLabels()"
   [keywordBulletPositions]="keywordBulletPositions()"
   (keywordBulletPositionSelected)="onKeywordBulletPositionSelected($event)"
@@ -188,7 +203,7 @@ if (placement === 'skills' || placement === 'multiple' || !placement) {
   const displayText = keywordEdits.get(kw) ?? baseText;
   const expIndex = clone.experience.findIndex((e) => {
     const dashFormat = `${e.company ?? ''} - ${e.title ?? ''}`;
-    const atFormat   = `${e.title ?? ''} at ${e.company ?? ''}`;
+    const atFormat = `${e.title ?? ''} at ${e.company ?? ''}`;
     return dashFormat === forPosition || atFormat === forPosition;
   });
   if (expIndex !== -1) {

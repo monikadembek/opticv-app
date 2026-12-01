@@ -122,6 +122,7 @@ export class Settings implements OnInit {
     INTERVIEW_PREP: 'Interview prep generations',
     LINKEDIN: 'LinkedIn content generations',
     CV_BUILDER: 'CV builder creations',
+    CV_ASSIST: 'AI writing assists',
   };
 
   readonly subscriptionRenewal = computed<{

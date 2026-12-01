@@ -12,9 +12,10 @@ const mockSend = jest.fn();
 const mockGetSignedUrl = jest.fn();
 
 jest.mock('@aws-sdk/client-s3', () => {
-  const actual = jest.requireActual<typeof import('@aws-sdk/client-s3')>(
-    '@aws-sdk/client-s3',
-  );
+  const actual =
+    jest.requireActual<typeof import('@aws-sdk/client-s3')>(
+      '@aws-sdk/client-s3',
+    );
   return {
     ...actual,
     S3Client: jest.fn().mockImplementation(() => ({ send: mockSend })),
@@ -43,10 +44,7 @@ describe('R2Service', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        R2Service,
-        { provide: ConfigService, useValue: mockConfig },
-      ],
+      providers: [R2Service, { provide: ConfigService, useValue: mockConfig }],
     }).compile();
 
     service = module.get<R2Service>(R2Service);
@@ -128,9 +126,9 @@ describe('R2Service', () => {
     it('throws InternalServerErrorException when getSignedUrl fails', async () => {
       mockGetSignedUrl.mockRejectedValueOnce(new Error('presign error'));
 
-      await expect(
-        service.getPresignedUrl('key', 900),
-      ).rejects.toThrow(InternalServerErrorException);
+      await expect(service.getPresignedUrl('key', 900)).rejects.toThrow(
+        InternalServerErrorException,
+      );
     });
   });
 });

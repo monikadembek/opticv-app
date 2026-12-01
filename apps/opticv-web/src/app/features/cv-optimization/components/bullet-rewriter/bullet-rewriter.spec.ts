@@ -45,7 +45,8 @@ const MOCK_RESULT: BulletUpgradeResult = {
   missingBulletSuggestions: [
     {
       forPosition: 'Frontend Developer at Acme Corp',
-      suggestedBullet: 'Mentored [N] junior developers, improving onboarding time.',
+      suggestedBullet:
+        'Mentored [N] junior developers, improving onboarding time.',
       rationale: 'Leadership bullets strengthen senior applications.',
       questionToAskUser: 'Did you mentor any junior engineers?',
     },
@@ -78,7 +79,9 @@ describe('BulletRewriter', () => {
 
   describe('positions and bullets', () => {
     it('renders position title and company', () => {
-      expect(fixture.nativeElement.textContent).toContain('Frontend Developer at Acme Corp');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Frontend Developer at Acme Corp',
+      );
     });
 
     it('renders position dates when present', () => {
@@ -86,19 +89,28 @@ describe('BulletRewriter', () => {
     });
 
     it('shows "No bullet data available" when positions array is empty', () => {
-      fixture.componentRef.setInput('result', { ...MOCK_RESULT, positions: [] });
+      fixture.componentRef.setInput('result', {
+        ...MOCK_RESULT,
+        positions: [],
+      });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('No bullet data available');
+      expect(fixture.nativeElement.textContent).toContain(
+        'No bullet data available',
+      );
     });
 
     it('does not show "No bullet data available" when positions are present', () => {
-      expect(fixture.nativeElement.textContent).not.toContain('No bullet data available');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'No bullet data available',
+      );
     });
   });
 
   describe('rewrite bullets', () => {
     it('renders the original text for rewrite bullets', () => {
-      expect(fixture.nativeElement.textContent).toContain('Did things with React.');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Did things with React.',
+      );
     });
 
     it('renders the rewritten text', () => {
@@ -113,7 +125,9 @@ describe('BulletRewriter', () => {
       );
       toggle.click();
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Added measurable impact.');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Added measurable impact.',
+      );
     });
 
     it('renders incorporated keyword badges for rewrite bullets', () => {
@@ -137,13 +151,17 @@ describe('BulletRewriter', () => {
         ],
       });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Placeholders to fill');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Placeholders to fill',
+      );
       expect(fixture.nativeElement.textContent).toContain('[metric]');
       expect(fixture.nativeElement.textContent).toContain('[team size]');
     });
 
     it('hides placeholder warning when needsUserInput is false', () => {
-      expect(fixture.nativeElement.textContent).not.toContain('Placeholders to fill');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Placeholders to fill',
+      );
     });
 
     it('renders the position title/company header for a rewrite bullet', () => {
@@ -179,8 +197,12 @@ describe('BulletRewriter', () => {
     const REWRITE_BULLET = MOCK_RESULT.positions[0].bullets[0];
 
     it('is collapsed by default', () => {
-      expect(fixture.nativeElement.textContent).not.toContain(REWRITE_BULLET.weakness);
-      expect(fixture.nativeElement.textContent).not.toContain(REWRITE_BULLET.rewriteRationale);
+      expect(fixture.nativeElement.textContent).not.toContain(
+        REWRITE_BULLET.weakness,
+      );
+      expect(fixture.nativeElement.textContent).not.toContain(
+        REWRITE_BULLET.rewriteRationale,
+      );
       const toggle: HTMLButtonElement = fixture.nativeElement.querySelector(
         'button[aria-controls^="why-"]',
       );
@@ -194,13 +216,19 @@ describe('BulletRewriter', () => {
       toggle.click();
       fixture.detectChanges();
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
-      expect(fixture.nativeElement.textContent).toContain(REWRITE_BULLET.weakness);
-      expect(fixture.nativeElement.textContent).toContain(REWRITE_BULLET.rewriteRationale);
+      expect(fixture.nativeElement.textContent).toContain(
+        REWRITE_BULLET.weakness,
+      );
+      expect(fixture.nativeElement.textContent).toContain(
+        REWRITE_BULLET.rewriteRationale,
+      );
 
       toggle.click();
       fixture.detectChanges();
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
-      expect(fixture.nativeElement.textContent).not.toContain(REWRITE_BULLET.weakness);
+      expect(fixture.nativeElement.textContent).not.toContain(
+        REWRITE_BULLET.weakness,
+      );
     });
 
     it('does not render when both weakness and rewriteRationale are absent', () => {
@@ -216,7 +244,9 @@ describe('BulletRewriter', () => {
         ],
       });
       fixture.detectChanges();
-      const toggle = fixture.nativeElement.querySelector('button[aria-controls^="why-"]');
+      const toggle = fixture.nativeElement.querySelector(
+        'button[aria-controls^="why-"]',
+      );
       expect(toggle).toBeNull();
     });
 
@@ -250,10 +280,12 @@ describe('BulletRewriter', () => {
 
       expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
       expect(toggles[1].getAttribute('aria-expanded')).toBe('false');
-      expect(fixture.nativeElement.textContent).not.toContain('No mention of coverage.');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'No mention of coverage.',
+      );
     });
 
-    it('renders each bullet in a position\'s list with its own original/rewritten text', () => {
+    it("renders each bullet in a position's list with its own original/rewritten text", () => {
       fixture.componentRef.setInput('result', {
         ...MOCK_RESULT,
         positions: [
@@ -271,8 +303,12 @@ describe('BulletRewriter', () => {
         ],
       });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Did things with React.');
-      expect(fixture.nativeElement.textContent).toContain('Wrote some tests occasionally.');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Did things with React.',
+      );
+      expect(fixture.nativeElement.textContent).toContain(
+        'Wrote some tests occasionally.',
+      );
       expect(fixture.nativeElement.textContent).toContain(
         'Built React dashboards reducing load time by 40%.',
       );
@@ -288,13 +324,19 @@ describe('BulletRewriter', () => {
     });
 
     it('renders cut reason', () => {
-      expect(fixture.nativeElement.textContent).toContain('Does not support the frontend narrative.');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Does not support the frontend narrative.',
+      );
     });
 
     it('renders "Will be removed" badge when bullet is in removedBullets', () => {
       const cutBullet = MOCK_RESULT.positions[0].bullets[1];
       fixture.componentRef.setInput('removedBullets', [
-        { company: MOCK_RESULT.positions[0].company, title: MOCK_RESULT.positions[0].title, originalText: cutBullet.originalText },
+        {
+          company: MOCK_RESULT.positions[0].company,
+          title: MOCK_RESULT.positions[0].title,
+          originalText: cutBullet.originalText,
+        },
       ]);
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('Will be removed');
@@ -303,14 +345,23 @@ describe('BulletRewriter', () => {
     it('does not render "Will be removed" when bullet is not in removedBullets', () => {
       fixture.componentRef.setInput('removedBullets', []);
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).not.toContain('Will be removed');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Will be removed',
+      );
     });
 
     it('emits removedBulletToggled when the remove checkbox changes', () => {
       const cutBullet = MOCK_RESULT.positions[0].bullets[1];
-      const emitted: { company: string; title: string; originalText: string }[] = [];
-      fixture.componentInstance.removedBulletToggled.subscribe((k) => emitted.push(k));
-      const checkboxes: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input[type="checkbox"]');
+      const emitted: {
+        company: string;
+        title: string;
+        originalText: string;
+      }[] = [];
+      fixture.componentInstance.removedBulletToggled.subscribe((k) =>
+        emitted.push(k),
+      );
+      const checkboxes: NodeListOf<HTMLInputElement> =
+        fixture.nativeElement.querySelectorAll('input[type="checkbox"]');
       const removeCheckbox = Array.from(checkboxes).find((cb) =>
         cb.getAttribute('aria-label')?.startsWith('Remove bullet'),
       );
@@ -325,7 +376,11 @@ describe('BulletRewriter', () => {
     it('isRemovedBullet returns true when the bullet is in removedBullets', () => {
       const cutBullet = MOCK_RESULT.positions[0].bullets[1];
       fixture.componentRef.setInput('removedBullets', [
-        { company: MOCK_RESULT.positions[0].company, title: MOCK_RESULT.positions[0].title, originalText: cutBullet.originalText },
+        {
+          company: MOCK_RESULT.positions[0].company,
+          title: MOCK_RESULT.positions[0].title,
+          originalText: cutBullet.originalText,
+        },
       ]);
       fixture.detectChanges();
       expect(
@@ -369,7 +424,10 @@ describe('BulletRewriter', () => {
     });
 
     it('hides overall notes section when overallNotes is falsy', () => {
-      fixture.componentRef.setInput('result', { ...MOCK_RESULT, overallNotes: '' });
+      fixture.componentRef.setInput('result', {
+        ...MOCK_RESULT,
+        overallNotes: '',
+      });
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).not.toContain(
         'Overall strong bullets — focus on quantifying impact.',
@@ -382,7 +440,9 @@ describe('BulletRewriter', () => {
     const missingKey = `${SUGGESTION.forPosition}|${SUGGESTION.suggestedBullet}`;
 
     it('renders the "Missing Bullet Suggestions" heading when suggestions are present', () => {
-      expect(fixture.nativeElement.textContent).toContain('Missing Bullet Suggestions');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Missing Bullet Suggestions',
+      );
     });
 
     it('renders the suggested bullet text', () => {
@@ -404,15 +464,23 @@ describe('BulletRewriter', () => {
     });
 
     it('hides "Missing Bullet Suggestions" heading when suggestions array is empty', () => {
-      fixture.componentRef.setInput('result', { ...MOCK_RESULT, missingBulletSuggestions: [] });
+      fixture.componentRef.setInput('result', {
+        ...MOCK_RESULT,
+        missingBulletSuggestions: [],
+      });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).not.toContain('Missing Bullet Suggestions');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Missing Bullet Suggestions',
+      );
     });
 
     it('emits missingBulletToggled when the add checkbox changes', () => {
       const emitted: { forPosition: string; suggestedBullet: string }[] = [];
-      fixture.componentInstance.missingBulletToggled.subscribe((k) => emitted.push(k));
-      const checkboxes: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input[type="checkbox"]');
+      fixture.componentInstance.missingBulletToggled.subscribe((k) =>
+        emitted.push(k),
+      );
+      const checkboxes: NodeListOf<HTMLInputElement> =
+        fixture.nativeElement.querySelectorAll('input[type="checkbox"]');
       const addCheckbox = Array.from(checkboxes).find((cb) =>
         cb.getAttribute('aria-label')?.startsWith('Add suggested bullet'),
       );
@@ -425,24 +493,36 @@ describe('BulletRewriter', () => {
 
     it('isMissingSelected returns true when the suggestion is in selectedMissingBullets', () => {
       fixture.componentRef.setInput('selectedMissingBullets', [
-        { forPosition: SUGGESTION.forPosition, suggestedBullet: SUGGESTION.suggestedBullet },
+        {
+          forPosition: SUGGESTION.forPosition,
+          suggestedBullet: SUGGESTION.suggestedBullet,
+        },
       ]);
       fixture.detectChanges();
       expect(
-        fixture.componentInstance.isMissingSelected(SUGGESTION.forPosition, SUGGESTION.suggestedBullet),
+        fixture.componentInstance.isMissingSelected(
+          SUGGESTION.forPosition,
+          SUGGESTION.suggestedBullet,
+        ),
       ).toBe(true);
     });
 
     it('isMissingSelected returns false when not in selectedMissingBullets', () => {
       fixture.componentRef.setInput('selectedMissingBullets', []);
       expect(
-        fixture.componentInstance.isMissingSelected(SUGGESTION.forPosition, SUGGESTION.suggestedBullet),
+        fixture.componentInstance.isMissingSelected(
+          SUGGESTION.forPosition,
+          SUGGESTION.suggestedBullet,
+        ),
       ).toBe(false);
     });
 
     it('applies the selected border and background classes when the missing bullet is selected', () => {
       fixture.componentRef.setInput('selectedMissingBullets', [
-        { forPosition: SUGGESTION.forPosition, suggestedBullet: SUGGESTION.suggestedBullet },
+        {
+          forPosition: SUGGESTION.forPosition,
+          suggestedBullet: SUGGESTION.suggestedBullet,
+        },
       ]);
       fixture.detectChanges();
       const card: HTMLElement = fixture.nativeElement.querySelector(
@@ -464,35 +544,51 @@ describe('BulletRewriter', () => {
 
     it('shows the edit button for a selected missing bullet', () => {
       fixture.componentRef.setInput('selectedMissingBullets', [
-        { forPosition: SUGGESTION.forPosition, suggestedBullet: SUGGESTION.suggestedBullet },
+        {
+          forPosition: SUGGESTION.forPosition,
+          suggestedBullet: SUGGESTION.suggestedBullet,
+        },
       ]);
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('[aria-label="Edit suggested bullet"]');
+      const btn = fixture.nativeElement.querySelector(
+        '[aria-label="Edit suggested bullet"]',
+      );
       expect(btn).toBeTruthy();
     });
 
     it('shows the edit button for an unselected missing bullet', () => {
       fixture.componentRef.setInput('selectedMissingBullets', []);
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('[aria-label="Edit suggested bullet"]');
+      const btn = fixture.nativeElement.querySelector(
+        '[aria-label="Edit suggested bullet"]',
+      );
       expect(btn).toBeTruthy();
     });
 
     it('does not show the edit button while the missing bullet is being edited', () => {
       fixture.componentRef.setInput('activeBulletEditKey', missingKey);
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('[aria-label="Edit suggested bullet"]');
+      const btn = fixture.nativeElement.querySelector(
+        '[aria-label="Edit suggested bullet"]',
+      );
       expect(btn).toBeNull();
     });
 
     it('emits missingBulletEditStarted with the missing bullet key when edit button is clicked', () => {
       fixture.componentRef.setInput('selectedMissingBullets', [
-        { forPosition: SUGGESTION.forPosition, suggestedBullet: SUGGESTION.suggestedBullet },
+        {
+          forPosition: SUGGESTION.forPosition,
+          suggestedBullet: SUGGESTION.suggestedBullet,
+        },
       ]);
       fixture.detectChanges();
       const emitted: string[] = [];
-      fixture.componentInstance.missingBulletEditStarted.subscribe((k: string) => emitted.push(k));
-      const btn: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Edit suggested bullet"]');
+      fixture.componentInstance.missingBulletEditStarted.subscribe(
+        (k: string) => emitted.push(k),
+      );
+      const btn: HTMLElement = fixture.nativeElement.querySelector(
+        '[aria-label="Edit suggested bullet"]',
+      );
       btn.click();
       expect(emitted).toEqual([missingKey]);
     });
@@ -500,36 +596,52 @@ describe('BulletRewriter', () => {
     it('shows the textarea when activeBulletEditKey matches the missing bullet key', () => {
       fixture.componentRef.setInput('activeBulletEditKey', missingKey);
       fixture.detectChanges();
-      const textarea = fixture.nativeElement.querySelector('textarea[aria-label="Edit suggested bullet text"]');
+      const textarea = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit suggested bullet text"]',
+      );
       expect(textarea).toBeTruthy();
     });
 
     it('does not show the textarea when activeBulletEditKey does not match', () => {
       fixture.componentRef.setInput('activeBulletEditKey', null);
       fixture.detectChanges();
-      const textarea = fixture.nativeElement.querySelector('textarea[aria-label="Edit suggested bullet text"]');
+      const textarea = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit suggested bullet text"]',
+      );
       expect(textarea).toBeNull();
     });
 
     it('emits missingBulletEditSaved with key and text when Save is clicked', () => {
       fixture.componentRef.setInput('activeBulletEditKey', missingKey);
-      fixture.componentRef.setInput('editedBulletText', 'Edited missing bullet');
+      fixture.componentRef.setInput(
+        'editedBulletText',
+        'Edited missing bullet',
+      );
       fixture.detectChanges();
       const emitted: { key: string; text: string }[] = [];
-      fixture.componentInstance.missingBulletEditSaved.subscribe((e) => emitted.push(e));
-      const pButtons: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('p-button');
-      const savePBtn = Array.from(pButtons).find((b) => b.getAttribute('label') === 'Save');
+      fixture.componentInstance.missingBulletEditSaved.subscribe((e) =>
+        emitted.push(e),
+      );
+      const pButtons: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('p-button');
+      const savePBtn = Array.from(pButtons).find(
+        (b) => b.getAttribute('label') === 'Save',
+      );
       const saveBtn = savePBtn?.querySelector('button') ?? savePBtn;
       saveBtn?.click();
       fixture.detectChanges();
-      expect(emitted[0]).toEqual({ key: missingKey, text: 'Edited missing bullet' });
+      expect(emitted[0]).toEqual({
+        key: missingKey,
+        text: 'Edited missing bullet',
+      });
     });
 
     it('shows the Edited badge when missingBulletEdits contains an entry for the suggestion', () => {
       const edits = new Map([[missingKey, 'Custom missing text']]);
       fixture.componentRef.setInput('missingBulletEdits', edits);
       fixture.detectChanges();
-      const badges: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.bg-blue-100');
+      const badges: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.bg-blue-100');
       expect(badges.length).toBeGreaterThan(0);
     });
 
@@ -537,32 +649,48 @@ describe('BulletRewriter', () => {
       const edits = new Map([[missingKey, 'My custom missing bullet']]);
       fixture.componentRef.setInput('missingBulletEdits', edits);
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('My custom missing bullet');
+      expect(fixture.nativeElement.textContent).toContain(
+        'My custom missing bullet',
+      );
     });
 
     it('getMissingDisplayText returns suggestedBullet when key is not in missingBulletEdits', () => {
       fixture.componentRef.setInput('missingBulletEdits', new Map());
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain(SUGGESTION.suggestedBullet);
+      expect(fixture.nativeElement.textContent).toContain(
+        SUGGESTION.suggestedBullet,
+      );
     });
 
     it('missingBulletKey builds the correct composite key', () => {
       expect(
-        fixture.componentInstance.missingBulletKey(SUGGESTION.forPosition, SUGGESTION.suggestedBullet),
+        fixture.componentInstance.missingBulletKey(
+          SUGGESTION.forPosition,
+          SUGGESTION.suggestedBullet,
+        ),
       ).toBe(missingKey);
     });
 
     it('isMissingEdited returns true when key is in missingBulletEdits', () => {
-      fixture.componentRef.setInput('missingBulletEdits', new Map([[missingKey, 'text']]));
+      fixture.componentRef.setInput(
+        'missingBulletEdits',
+        new Map([[missingKey, 'text']]),
+      );
       expect(
-        fixture.componentInstance.isMissingEdited(SUGGESTION.forPosition, SUGGESTION.suggestedBullet),
+        fixture.componentInstance.isMissingEdited(
+          SUGGESTION.forPosition,
+          SUGGESTION.suggestedBullet,
+        ),
       ).toBe(true);
     });
 
     it('isMissingEditing returns true when activeBulletEditKey matches the missing key', () => {
       fixture.componentRef.setInput('activeBulletEditKey', missingKey);
       expect(
-        fixture.componentInstance.isMissingEditing(SUGGESTION.forPosition, SUGGESTION.suggestedBullet),
+        fixture.componentInstance.isMissingEditing(
+          SUGGESTION.forPosition,
+          SUGGESTION.suggestedBullet,
+        ),
       ).toBe(true);
     });
   });
@@ -575,7 +703,11 @@ describe('BulletRewriter', () => {
     it('shows diversify verbs warning when diverseEnough is false', () => {
       fixture.componentRef.setInput('result', {
         ...MOCK_RESULT,
-        verbDiversityCheck: { uniqueVerbsUsed: 2, totalBullets: 8, diverseEnough: false },
+        verbDiversityCheck: {
+          uniqueVerbsUsed: 2,
+          totalBullets: 8,
+          diverseEnough: false,
+        },
       });
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain(
@@ -596,7 +728,9 @@ describe('BulletRewriter', () => {
     const key = `${company}|${title}|${REWRITE_BULLET.originalText}`;
 
     it('renders the edit button for a rewrite bullet with rewrittenText', () => {
-      const btn = fixture.nativeElement.querySelector('[aria-label="Edit rewritten bullet"]');
+      const btn = fixture.nativeElement.querySelector(
+        '[aria-label="Edit rewritten bullet"]',
+      );
       expect(btn).toBeTruthy();
     });
 
@@ -611,14 +745,20 @@ describe('BulletRewriter', () => {
         ],
       });
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('[aria-label="Edit rewritten bullet"]');
+      const btn = fixture.nativeElement.querySelector(
+        '[aria-label="Edit rewritten bullet"]',
+      );
       expect(btn).toBeNull();
     });
 
     it('emits editStarted with the bullet key when the edit button is clicked', () => {
       const emitted: string[] = [];
-      fixture.componentInstance.editStarted.subscribe((k: string) => emitted.push(k));
-      const btn: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Edit rewritten bullet"]');
+      fixture.componentInstance.editStarted.subscribe((k: string) =>
+        emitted.push(k),
+      );
+      const btn: HTMLElement = fixture.nativeElement.querySelector(
+        '[aria-label="Edit rewritten bullet"]',
+      );
       btn.click();
       expect(emitted).toEqual([key]);
     });
@@ -626,22 +766,31 @@ describe('BulletRewriter', () => {
     it('shows the textarea and hides the display paragraph when activeBulletEditKey matches', () => {
       fixture.componentRef.setInput('activeBulletEditKey', key);
       fixture.detectChanges();
-      const textarea = fixture.nativeElement.querySelector('textarea[aria-label="Edit rewritten bullet text"]');
+      const textarea = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit rewritten bullet text"]',
+      );
       expect(textarea).toBeTruthy();
     });
 
     it('does not show the textarea when activeBulletEditKey does not match', () => {
       fixture.componentRef.setInput('activeBulletEditKey', null);
       fixture.detectChanges();
-      const textarea = fixture.nativeElement.querySelector('textarea[aria-label="Edit rewritten bullet text"]');
+      const textarea = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit rewritten bullet text"]',
+      );
       expect(textarea).toBeNull();
     });
 
     it('textarea value reflects editedBulletText input', () => {
       fixture.componentRef.setInput('activeBulletEditKey', key);
-      fixture.componentRef.setInput('editedBulletText', 'My custom bullet text');
+      fixture.componentRef.setInput(
+        'editedBulletText',
+        'My custom bullet text',
+      );
       fixture.detectChanges();
-      const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea[aria-label="Edit rewritten bullet text"]');
+      const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit rewritten bullet text"]',
+      );
       expect(textarea.value).toBe('My custom bullet text');
     });
 
@@ -650,9 +799,14 @@ describe('BulletRewriter', () => {
       fixture.componentRef.setInput('editedBulletText', 'Saved text');
       fixture.detectChanges();
       const emitted: { key: string; text: string }[] = [];
-      fixture.componentInstance.editSaved.subscribe((e: { key: string; text: string }) => emitted.push(e));
-      const pButtons: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('p-button');
-      const savePBtn = Array.from(pButtons).find((b) => b.getAttribute('label') === 'Save');
+      fixture.componentInstance.editSaved.subscribe(
+        (e: { key: string; text: string }) => emitted.push(e),
+      );
+      const pButtons: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('p-button');
+      const savePBtn = Array.from(pButtons).find(
+        (b) => b.getAttribute('label') === 'Save',
+      );
       const saveBtn = savePBtn?.querySelector('button') ?? savePBtn;
       saveBtn?.click();
       fixture.detectChanges();
@@ -663,9 +817,14 @@ describe('BulletRewriter', () => {
       fixture.componentRef.setInput('activeBulletEditKey', key);
       fixture.detectChanges();
       let cancelled = false;
-      fixture.componentInstance.editCancelled.subscribe(() => (cancelled = true));
-      const pButtons: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('p-button');
-      const cancelPBtn = Array.from(pButtons).find((b) => b.getAttribute('label') === 'Cancel');
+      fixture.componentInstance.editCancelled.subscribe(
+        () => (cancelled = true),
+      );
+      const pButtons: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('p-button');
+      const cancelPBtn = Array.from(pButtons).find(
+        (b) => b.getAttribute('label') === 'Cancel',
+      );
       const cancelBtn = cancelPBtn?.querySelector('button') ?? cancelPBtn;
       cancelBtn?.click();
       fixture.detectChanges();
@@ -676,8 +835,12 @@ describe('BulletRewriter', () => {
       fixture.componentRef.setInput('activeBulletEditKey', key);
       fixture.detectChanges();
       const emitted: string[] = [];
-      fixture.componentInstance.editTextChanged.subscribe((t: string) => emitted.push(t));
-      const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea[aria-label="Edit rewritten bullet text"]');
+      fixture.componentInstance.editTextChanged.subscribe((t: string) =>
+        emitted.push(t),
+      );
+      const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector(
+        'textarea[aria-label="Edit rewritten bullet text"]',
+      );
       textarea.value = 'new text';
       textarea.dispatchEvent(new Event('input'));
       fixture.detectChanges();
@@ -694,7 +857,8 @@ describe('BulletRewriter', () => {
     it('does not show the Edited badge when bulletEdits has no entry for the bullet', () => {
       fixture.componentRef.setInput('bulletEdits', new Map());
       fixture.detectChanges();
-      const badges: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.bg-blue-100');
+      const badges: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.bg-blue-100');
       expect(badges.length).toBe(0);
     });
 
@@ -708,7 +872,9 @@ describe('BulletRewriter', () => {
     it('getDisplayText returns AI rewrittenText when key is not in bulletEdits', () => {
       fixture.componentRef.setInput('bulletEdits', new Map());
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain(REWRITE_BULLET.rewrittenText);
+      expect(fixture.nativeElement.textContent).toContain(
+        REWRITE_BULLET.rewrittenText,
+      );
     });
   });
 });

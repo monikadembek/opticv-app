@@ -15,16 +15,23 @@ const mockOpenAIClient = {
   },
 };
 
-const makeCompletion = (content: string, promptTokens = 100, completionTokens = 50) => ({
+const makeCompletion = (
+  content: string,
+  promptTokens = 100,
+  completionTokens = 50,
+) => ({
   choices: [{ message: { content } }],
   usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens },
 });
 
 const makeService = () => {
-  const configService = { get: jest.fn().mockReturnValue('test-api-key') } as unknown as ConfigService;
+  const configService = {
+    get: jest.fn().mockReturnValue('test-api-key'),
+  } as unknown as ConfigService;
   const service = new OpenAiService(configService);
   // Bypass the real OpenAI constructor by replacing the private client
-  (service as unknown as { client: typeof mockOpenAIClient }).client = mockOpenAIClient;
+  (service as unknown as { client: typeof mockOpenAIClient }).client =
+    mockOpenAIClient;
   return service;
 };
 
@@ -39,13 +46,21 @@ describe('OpenAiService', () => {
   describe('generateCompletion', () => {
     const outputSchema = {
       name: 'submit_audit',
-      input_schema: { type: 'object', properties: { score: { type: 'integer' } } } as Record<string, unknown>,
+      input_schema: {
+        type: 'object',
+        properties: { score: { type: 'integer' } },
+      } as Record<string, unknown>,
     };
 
     it('uses json_schema response_format when outputSchema is provided', async () => {
       mockCreate.mockResolvedValue(makeCompletion('{"score":85}'));
 
-      const result = await service.generateCompletion('sys', 'user', 'gpt-4o', outputSchema);
+      const result = await service.generateCompletion(
+        'sys',
+        'user',
+        'gpt-4o',
+        outputSchema,
+      );
 
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -59,7 +74,11 @@ describe('OpenAiService', () => {
           },
         }),
       );
-      expect(result).toEqual({ content: '{"score":85}', promptTokens: 100, completionTokens: 50 });
+      expect(result).toEqual({
+        content: '{"score":85}',
+        promptTokens: 100,
+        completionTokens: 50,
+      });
     });
 
     it('omits response_format when outputSchema is not provided', async () => {
@@ -83,7 +102,11 @@ describe('OpenAiService', () => {
     it('passes system and user messages', async () => {
       mockCreate.mockResolvedValue(makeCompletion('ok'));
 
-      await service.generateCompletion('system prompt', 'user prompt', 'gpt-4o');
+      await service.generateCompletion(
+        'system prompt',
+        'user prompt',
+        'gpt-4o',
+      );
 
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -105,7 +128,9 @@ describe('OpenAiService', () => {
     });
 
     it('defaults token counts to 0 when usage is absent', async () => {
-      mockCreate.mockResolvedValue({ choices: [{ message: { content: 'ok' } }] });
+      mockCreate.mockResolvedValue({
+        choices: [{ message: { content: 'ok' } }],
+      });
 
       const result = await service.generateCompletion('sys', 'user', 'gpt-4o');
 
@@ -114,11 +139,13 @@ describe('OpenAiService', () => {
     });
 
     it('throws when OpenAI returns empty content', async () => {
-      mockCreate.mockResolvedValue({ choices: [{ message: { content: null } }] });
+      mockCreate.mockResolvedValue({
+        choices: [{ message: { content: null } }],
+      });
 
-      await expect(service.generateCompletion('sys', 'user', 'gpt-4o')).rejects.toThrow(
-        'OpenAI returned an empty response',
-      );
+      await expect(
+        service.generateCompletion('sys', 'user', 'gpt-4o'),
+      ).rejects.toThrow('OpenAI returned an empty response');
     });
   });
 
@@ -128,7 +155,9 @@ describe('OpenAiService', () => {
     });
 
     it('calls responses.create with the file as input_file and requests json_object format', async () => {
-      mockResponsesCreate.mockResolvedValue(makeResponsesResult('{"contact":{}}'));
+      mockResponsesCreate.mockResolvedValue(
+        makeResponsesResult('{"contact":{}}'),
+      );
 
       await service.extractCvDataFromFile(Buffer.from('pdf bytes'), 'cv.pdf');
 
@@ -152,21 +181,33 @@ describe('OpenAiService', () => {
     });
 
     it('returns parsed JSON object on success', async () => {
-      mockResponsesCreate.mockResolvedValue(makeResponsesResult('{"contact":{"name":"Jane"}}'));
+      mockResponsesCreate.mockResolvedValue(
+        makeResponsesResult('{"contact":{"name":"Jane"}}'),
+      );
 
-      const result = await service.extractCvDataFromFile(Buffer.from('pdf bytes'), 'cv.pdf');
+      const result = await service.extractCvDataFromFile(
+        Buffer.from('pdf bytes'),
+        'cv.pdf',
+      );
 
       expect(result).toEqual({ contact: { name: 'Jane' } });
     });
 
     it('returns the position field unchanged when present', async () => {
       mockResponsesCreate.mockResolvedValue(
-        makeResponsesResult('{"contact":{"name":"Jane","position":"Software Engineer"}}'),
+        makeResponsesResult(
+          '{"contact":{"name":"Jane","position":"Software Engineer"}}',
+        ),
       );
 
-      const result = await service.extractCvDataFromFile(Buffer.from('pdf bytes'), 'cv.pdf');
+      const result = await service.extractCvDataFromFile(
+        Buffer.from('pdf bytes'),
+        'cv.pdf',
+      );
 
-      expect(result).toEqual({ contact: { name: 'Jane', position: 'Software Engineer' } });
+      expect(result).toEqual({
+        contact: { name: 'Jane', position: 'Software Engineer' },
+      });
     });
 
     it('throws when OpenAI returns an empty output_text', async () => {
@@ -186,7 +227,9 @@ describe('OpenAiService', () => {
     });
 
     it('throws when OpenAI returns a non-object JSON value', async () => {
-      mockResponsesCreate.mockResolvedValue(makeResponsesResult('"just a string"'));
+      mockResponsesCreate.mockResolvedValue(
+        makeResponsesResult('"just a string"'),
+      );
 
       await expect(
         service.extractCvDataFromFile(Buffer.from('pdf bytes'), 'cv.pdf'),

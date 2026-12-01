@@ -35,13 +35,23 @@ const makeGuard = (storage: ReturnType<typeof makeStorage>) => {
     storage as never,
     new Reflector(),
   );
-  (guard as unknown as { throttlers: unknown[]; commonOptions: unknown }).throttlers = [
+  (
+    guard as unknown as { throttlers: unknown[]; commonOptions: unknown }
+  ).throttlers = [
     { name: 'api-ip', ttl: 900, limit: 300 },
     { name: 'api-user', ttl: 900, limit: 100 },
   ];
-  (guard as unknown as { commonOptions: { getTracker: () => Promise<string>; generateKey: (ctx: ExecutionContext, s: string, n: string) => string } }).commonOptions = {
+  (
+    guard as unknown as {
+      commonOptions: {
+        getTracker: () => Promise<string>;
+        generateKey: (ctx: ExecutionContext, s: string, n: string) => string;
+      };
+    }
+  ).commonOptions = {
     getTracker: async () => '127.0.0.1',
-    generateKey: (_ctx: ExecutionContext, suffix: string, name: string) => `${name}-${suffix}`,
+    generateKey: (_ctx: ExecutionContext, suffix: string, name: string) =>
+      `${name}-${suffix}`,
   };
   return guard;
 };
@@ -117,7 +127,8 @@ describe('ApiThrottlerGuard', () => {
         throttler: { name: 'api-ip', ttl: 900, limit: 300 },
         blockDuration: 900,
         getTracker: async () => '1.2.3.4',
-        generateKey: (_c: ExecutionContext, s: string, n: string) => `${n}-${s}`,
+        generateKey: (_c: ExecutionContext, s: string, n: string) =>
+          `${n}-${s}`,
       }),
     ).rejects.toThrow(ThrottlerException);
   });
@@ -135,7 +146,8 @@ describe('ApiThrottlerGuard', () => {
         throttler: { name: 'api-user', ttl: 900, limit: 100 },
         blockDuration: 900,
         getTracker: async () => 'user-abc',
-        generateKey: (_c: ExecutionContext, s: string, n: string) => `${n}-${s}`,
+        generateKey: (_c: ExecutionContext, s: string, n: string) =>
+          `${n}-${s}`,
       }),
     ).rejects.toThrow(ThrottlerException);
   });

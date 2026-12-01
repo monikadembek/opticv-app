@@ -3,13 +3,15 @@ import { SummaryRewrite } from './summary-rewrite';
 import type { SummaryRewriteResult } from '@opticv/datatypes';
 
 const MOCK_RESULT: SummaryRewriteResult = {
-  originalSummary: 'Experienced software engineer with 5 years in full-stack development.',
+  originalSummary:
+    'Experienced software engineer with 5 years in full-stack development.',
   variants: [
     {
       angle: 'achievement_led',
       text: 'Delivered 20+ features across distributed teams, cutting release cycles by 30%.',
       wordCount: 14,
-      strategicNote: 'Leads with measurable impact to stand out in competitive roles.',
+      strategicNote:
+        'Leads with measurable impact to stand out in competitive roles.',
       keywordsUsed: ['TypeScript', 'Node.js'],
     },
     {
@@ -23,12 +25,14 @@ const MOCK_RESULT: SummaryRewriteResult = {
       angle: 'mission_led',
       text: 'Passionate about crafting developer experiences that reduce friction and accelerate delivery.',
       wordCount: 13,
-      strategicNote: 'Appeals to mission-driven organisations and product companies.',
+      strategicNote:
+        'Appeals to mission-driven organisations and product companies.',
       keywordsUsed: [],
     },
   ],
   recommendedVariant: 'achievement_led',
-  recommendationReason: 'Your experience aligns best with quantifiable outcomes.',
+  recommendationReason:
+    'Your experience aligns best with quantifiable outcomes.',
   keywordsIncorporated: ['TypeScript', 'Node.js'],
 };
 
@@ -49,7 +53,9 @@ describe('SummaryRewrite', () => {
   });
 
   it('renders the original summary text when present', () => {
-    expect(fixture.nativeElement.textContent).toContain(MOCK_RESULT.originalSummary);
+    expect(fixture.nativeElement.textContent).toContain(
+      MOCK_RESULT.originalSummary,
+    );
   });
 
   it('isNoSummary is false when originalSummary is a real summary', () => {
@@ -57,19 +63,29 @@ describe('SummaryRewrite', () => {
   });
 
   it('isNoSummary is true when originalSummary is "No summary present"', () => {
-    fixture.componentRef.setInput('result', { ...MOCK_RESULT, originalSummary: 'No summary present' });
+    fixture.componentRef.setInput('result', {
+      ...MOCK_RESULT,
+      originalSummary: 'No summary present',
+    });
     fixture.detectChanges();
     expect(component.isNoSummary()).toBe(true);
   });
 
   it('shows the no-summary placeholder message when originalSummary is "No summary present"', () => {
-    fixture.componentRef.setInput('result', { ...MOCK_RESULT, originalSummary: 'No summary present' });
+    fixture.componentRef.setInput('result', {
+      ...MOCK_RESULT,
+      originalSummary: 'No summary present',
+    });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Your CV had no summary');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Your CV had no summary',
+    );
   });
 
   it('does not show the no-summary placeholder when originalSummary is a real summary', () => {
-    expect(fixture.nativeElement.textContent).not.toContain('Your CV had no summary');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Your CV had no summary',
+    );
   });
 
   it('renders all three variant cards', () => {
@@ -85,12 +101,14 @@ describe('SummaryRewrite', () => {
   });
 
   it('shows "Recommended" badge only on the recommended variant card', () => {
-    const cards: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('[role="button"]');
-    const recommendedCard = Array.from(cards).find(el =>
-      el.getAttribute('aria-label') === 'Select Achievement-led variant',
+    const cards: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('[role="button"]');
+    const recommendedCard = Array.from(cards).find(
+      (el) =>
+        el.getAttribute('aria-label') === 'Select Achievement-led variant',
     );
-    const otherCard = Array.from(cards).find(el =>
-      el.getAttribute('aria-label') === 'Select Identity-led variant',
+    const otherCard = Array.from(cards).find(
+      (el) => el.getAttribute('aria-label') === 'Select Identity-led variant',
     );
 
     expect(recommendedCard?.textContent).toContain('Recommended');
@@ -116,33 +134,47 @@ describe('SummaryRewrite', () => {
   });
 
   it('hides keywords used section for a variant with no keywords', () => {
-    const cards: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('[role="button"]');
-    const missionCard = Array.from(cards).find(el =>
-      el.getAttribute('aria-label') === 'Select Mission-led variant',
+    const cards: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('[role="button"]');
+    const missionCard = Array.from(cards).find(
+      (el) => el.getAttribute('aria-label') === 'Select Mission-led variant',
     );
     expect(missionCard?.textContent).not.toContain('Keywords used');
   });
 
   it('renders the recommendation reason section', () => {
-    expect(fixture.nativeElement.textContent).toContain(MOCK_RESULT.recommendationReason);
-    expect(fixture.nativeElement.textContent).toContain('Why the recommended variant?');
+    expect(fixture.nativeElement.textContent).toContain(
+      MOCK_RESULT.recommendationReason,
+    );
+    expect(fixture.nativeElement.textContent).toContain(
+      'Why the recommended variant?',
+    );
   });
 
   it('hides the recommendation reason section when recommendationReason is absent', () => {
     const { recommendationReason: _, ...resultWithoutReason } = MOCK_RESULT;
     fixture.componentRef.setInput('result', resultWithoutReason);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('Why the recommended variant?');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Why the recommended variant?',
+    );
   });
 
   it('renders the all-keywords section when keywordsIncorporated is non-empty', () => {
-    expect(fixture.nativeElement.textContent).toContain('All Keywords Incorporated');
+    expect(fixture.nativeElement.textContent).toContain(
+      'All Keywords Incorporated',
+    );
   });
 
   it('hides the all-keywords section when keywordsIncorporated is empty', () => {
-    fixture.componentRef.setInput('result', { ...MOCK_RESULT, keywordsIncorporated: [] });
+    fixture.componentRef.setInput('result', {
+      ...MOCK_RESULT,
+      keywordsIncorporated: [],
+    });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('All Keywords Incorporated');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'All Keywords Incorporated',
+    );
   });
 
   it('does not throw when a variant has undefined keywordsUsed (API omits the field)', () => {
@@ -169,7 +201,8 @@ describe('SummaryRewrite', () => {
     };
     fixture.componentRef.setInput('result', resultWithMissingKeywords);
     fixture.detectChanges();
-    const cards: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('[role="button"]');
+    const cards: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('[role="button"]');
     const achievementCard = Array.from(cards).find((el) =>
       el.getAttribute('aria-label')?.includes('Achievement-led'),
     );
@@ -183,18 +216,24 @@ describe('SummaryRewrite', () => {
   it('shows the editor section when an angle is selected', () => {
     fixture.componentRef.setInput('selectedAngle', 'achievement_led');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Achievement-led variant selected');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Achievement-led variant selected',
+    );
   });
 
   it('shows the Reset button when a variant is selected', () => {
     fixture.componentRef.setInput('selectedAngle', 'achievement_led');
     fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('[aria-label="Reset summary selection"]');
+    const btn = fixture.nativeElement.querySelector(
+      '[aria-label="Reset summary selection"]',
+    );
     expect(btn).not.toBeNull();
   });
 
   it('hides the Reset button when no variant is selected', () => {
-    const btn = fixture.nativeElement.querySelector('[aria-label="Reset summary selection"]');
+    const btn = fixture.nativeElement.querySelector(
+      '[aria-label="Reset summary selection"]',
+    );
     expect(btn).toBeNull();
   });
 
@@ -202,8 +241,12 @@ describe('SummaryRewrite', () => {
     fixture.componentRef.setInput('selectedAngle', 'achievement_led');
     fixture.detectChanges();
     let emitted = false;
-    component.angleReset.subscribe(() => { emitted = true; });
-    const btn: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Reset summary selection"]');
+    component.angleReset.subscribe(() => {
+      emitted = true;
+    });
+    const btn: HTMLElement = fixture.nativeElement.querySelector(
+      '[aria-label="Reset summary selection"]',
+    );
     btn.click();
     expect(emitted).toBe(true);
   });

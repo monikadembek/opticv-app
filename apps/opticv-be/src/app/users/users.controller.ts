@@ -87,7 +87,11 @@ export class UsersController {
   @UseGuards(SupabaseGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get current user profile' })
-  @ApiResponse({ status: 200, type: UserProfileDto, description: 'User profile' })
+  @ApiResponse({
+    status: 200,
+    type: UserProfileDto,
+    description: 'User profile',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getProfile(@CurrentUser() user: UserModel): Promise<UserProfileDto> {
@@ -129,10 +133,7 @@ export class UsersController {
     @CurrentUser() user: UserModel,
     @Body() dto: UpdateNotificationPreferenceDto,
   ): Promise<UserProfileDto> {
-    return this.usersService.updateNotificationPreference(
-      user.supabaseId,
-      dto,
-    );
+    return this.usersService.updateNotificationPreference(user.supabaseId, dto);
   }
 
   @Get('me/usage')
@@ -142,9 +143,7 @@ export class UsersController {
   @ApiResponse({ status: 200, description: 'Usage status' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async getUsageStatus(
-    @CurrentUser() user: UserModel,
-  ): Promise<UsageStatus> {
+  async getUsageStatus(@CurrentUser() user: UserModel): Promise<UsageStatus> {
     return this.usersService.getUsageStatus(user.supabaseId);
   }
 

@@ -287,6 +287,9 @@ describe('Settings', () => {
       expect(componentInstance.featureLabel('LINKEDIN')).toBe(
         'LinkedIn content generations',
       );
+      expect(componentInstance.featureLabel('CV_ASSIST')).toBe(
+        'AI writing assists',
+      );
     });
 
     it('renders a "Resets" date in the card header sourced from the first quota', async () => {

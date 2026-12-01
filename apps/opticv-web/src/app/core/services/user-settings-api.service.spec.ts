@@ -73,7 +73,10 @@ describe('UserSettingsApiService', () => {
         displayName: null,
         avatarUrl: null,
         subscription: null,
-        notifications: { productUpdatesEnabled: true, weeklyTipsEnabled: false },
+        notifications: {
+          productUpdatesEnabled: true,
+          weeklyTipsEnabled: false,
+        },
       });
 
       expect(completed).toBe(true);
@@ -116,7 +119,9 @@ describe('UserSettingsApiService', () => {
     it('propagates HTTP errors', () => {
       let errorReceived = false;
 
-      service.deleteAccount().subscribe({ error: () => (errorReceived = true) });
+      service
+        .deleteAccount()
+        .subscribe({ error: () => (errorReceived = true) });
 
       const req = httpMock.expectOne('http://localhost:3000/api/users/me');
       req.flush('Internal Server Error', {

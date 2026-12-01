@@ -22,7 +22,7 @@ export type BulletSelectionKey = {
 export type UserSelections = {
   selectedSummaryAngle: SummaryRewriteVariantAngle | null;
   selectedBullets: BulletSelectionKey[];
-  selectedKeywords: string[];           // keywords to add to cv.skills
+  selectedKeywords: string[]; // keywords to add to cv.skills
   selectedCoverLetterIndex: number | null;
 };
 ```
@@ -42,6 +42,7 @@ No migration needed — `structuredData` column already exists.
 ### 2b. `PATCH /optimizations/:id/user-output`
 
 **Files:**
+
 - `apps/opticv-be/src/app/optimization/optimization.controller.ts` — add `@Patch(':id/user-output')` method
 - `apps/opticv-be/src/app/optimization/optimization.service.ts` — add `saveUserOutput(id, output, userId)`: verify ownership via `include: { application: { select: { userId: true } } }`, then `prisma.optimizationResult.update({ where: { id }, data: { userEditedOutput } })`
 - **New file:** `apps/opticv-be/src/app/optimization/dto/save-user-output.dto.ts` — `SaveUserOutputDto` with `@IsString() userEditedOutput: string`
@@ -55,6 +56,7 @@ The `userEditedOutput` column already exists in the schema — no migration need
 **File:** `apps/opticv-web/src/app/features/cv-optimization/services/cv-optimization-api.service.ts`
 
 Add two methods:
+
 ```typescript
 getCvStructuredData(cvId: string): Observable<{ data: CvStructuredData }>
 saveUserOutput(optimizationResultId: string, userEditedOutput: string): Observable<void>
@@ -67,8 +69,9 @@ saveUserOutput(optimizationResultId: string, userEditedOutput: string): Observab
 **File:** `apps/opticv-web/src/app/features/cv-optimization/components/job-upload/job-upload.ts`
 
 Change the `jobSubmitted` output type from `JobApplication` to:
+
 ```typescript
-output<{ jobApplication: JobApplication; cvData: CvStructuredData }>()
+output<{ jobApplication: JobApplication; cvData: CvStructuredData }>();
 ```
 
 In `onSubmit()`, the `extractedData.data` is already available in the subscribe's `next` handler — emit both together. This avoids a duplicate HTTP call from the orchestrator.
@@ -86,7 +89,7 @@ export function applySelectionsToCV(
   summaryResult: SummaryRewriteResult | null,
   bulletResult: BulletUpgradeResult | null,
   keywordResult: KeywordGapResult | null,
-): CvStructuredData
+): CvStructuredData;
 ```
 
 Logic (operate on `structuredClone(cv)` so the original is never mutated):
@@ -103,6 +106,7 @@ Logic (operate on `structuredClone(cv)` so the original is never mutated):
 **File:** `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.ts`
 
 Add signals:
+
 ```typescript
 readonly cvData = signal<CvStructuredData | null>(null);
 readonly jobApplication = signal<JobApplication | null>(null);
@@ -118,6 +122,7 @@ readonly isExporting = signal(false);
 Update `runOptimization` to accept `{ jobApplication, cvData }` and set both signals.
 
 Add a `mergedCv` computed:
+
 ```typescript
 readonly mergedCv = computed(() => {
   const cv = this.cvData();
@@ -127,6 +132,7 @@ readonly mergedCv = computed(() => {
 ```
 
 Add `canExportCv` computed (true when at least one CV selection exists):
+
 ```typescript
 readonly canExportCv = computed(() =>
   this.mergedCv() !== null && (
@@ -138,12 +144,14 @@ readonly canExportCv = computed(() =>
 ```
 
 Add selection handler methods:
+
 - `onAngleSelected(angle: SummaryRewriteVariantAngle)`
 - `onBulletToggled(key: BulletSelectionKey)` — toggles key in/out of array
 - `onKeywordToggled(keyword: string)` — toggles string in/out of array
 - `onCoverLetterVariantSelected(index: number)`
 
 Add export methods (inject `CvExportService`):
+
 - `exportCvAsPdf()`, `exportCvAsDocx()` — use `mergedCv()`
 - `exportCoverLetterAsPdf()`, `exportCoverLetterAsDocx()` — cover letter export handled inside `CoverLetterEditor` directly (see Phase 7d)
 - `exportInterviewPrep()` — triggered by the interview-prep component output
@@ -207,20 +215,33 @@ Add an export section below the accordion (inside a `@if` guard so it only shows
 
 ```html
 @if (canExportCv() || coverLetterResult() || interviewPrepResult()) {
-  <div class="border-t border-surface-200 pt-6 mt-6">
-    <h3>Export</h3>
-    <div class="flex flex-wrap gap-3">
-      @if (canExportCv()) {
-        <p-button label="Export CV as PDF" (onClick)="exportCvAsPdf()" [loading]="isExporting()" />
-        <p-button label="Export CV as DOCX" (onClick)="exportCvAsDocx()" [loading]="isExporting()" />
-      } @else {
-        <p class="text-sm text-surface-400">Select at least one change above to export a modified CV.</p>
-      }
-      @if (interviewPrepResult()) {
-        <p-button label="Export Interview Prep" (onClick)="exportInterviewPrep()" [loading]="isExporting()" />
-      }
-    </div>
+<div class="border-t border-surface-200 pt-6 mt-6">
+  <h3>Export</h3>
+  <div class="flex flex-wrap gap-3">
+    @if (canExportCv()) {
+    <p-button
+      label="Export CV as PDF"
+      (onClick)="exportCvAsPdf()"
+      [loading]="isExporting()"
+    />
+    <p-button
+      label="Export CV as DOCX"
+      (onClick)="exportCvAsDocx()"
+      [loading]="isExporting()"
+    />
+    } @else {
+    <p class="text-sm text-surface-400">
+      Select at least one change above to export a modified CV.
+    </p>
+    } @if (interviewPrepResult()) {
+    <p-button
+      label="Export Interview Prep"
+      (onClick)="exportInterviewPrep()"
+      [loading]="isExporting()"
+    />
+    }
   </div>
+</div>
 }
 ```
 
@@ -231,6 +252,7 @@ Cover letter export buttons stay inside `CoverLetterEditor` (Phase 7d).
 ## Phase 9: Install export libraries + CvExportService
 
 Install (root `package.json` `dependencies`, browser-only):
+
 ```
 npm install jspdf html2canvas docx
 ```
@@ -240,6 +262,7 @@ npm install jspdf html2canvas docx
 `@Injectable({ providedIn: 'root' })`, lazy-loads libraries via dynamic `import()` to avoid bloating the initial bundle.
 
 Methods:
+
 - `exportCvAsPdf(cv: CvStructuredData, fileName: string)` — builds PDF using `jspdf` with manual layout: contact block, summary paragraph, experience bullets, skills list, education, certifications. Adds new pages when `y` exceeds threshold.
 - `exportCvAsDocx(cv: CvStructuredData, fileName: string)` — uses `docx` package: section headings as `HeadingLevel.HEADING_2`, bullet points as `ListParagraph`, contact as plain paragraphs.
 - `exportCoverLetterAsPdf(htmlContent: string, fileName: string)` — renders HTML into a hidden `div`, captures with `html2canvas`, embeds in `jspdf`.
@@ -247,6 +270,7 @@ Methods:
 - `exportInterviewPrepAsDocx(data: InterviewPrepResult, fileName: string)` — formats questions, suggested answers, traps-to-avoid, questions-to-ask-interviewer, stress tests, and prep tips as structured `docx` document.
 
 Internal download trigger:
+
 ```typescript
 private triggerDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
@@ -260,23 +284,26 @@ private triggerDownload(blob: Blob, fileName: string): void {
 
 ## Files to create (new)
 
-| File | Purpose |
-|------|---------|
-| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.ts` | Pure CV merge function |
-| `apps/opticv-web/src/app/features/cv-optimization/services/cv-export.service.ts` | PDF/DOCX export logic |
-| `apps/opticv-be/src/app/optimization/dto/save-user-output.dto.ts` | PATCH body DTO |
+| File                                                                             | Purpose                |
+| -------------------------------------------------------------------------------- | ---------------------- |
+| `apps/opticv-web/src/app/features/cv-optimization/utils/apply-selections.ts`     | Pure CV merge function |
+| `apps/opticv-web/src/app/features/cv-optimization/services/cv-export.service.ts` | PDF/DOCX export logic  |
+| `apps/opticv-be/src/app/optimization/dto/save-user-output.dto.ts`                | PATCH body DTO         |
 
 ## Files to modify (existing)
 
 **Backend:**
+
 - `apps/opticv-be/src/app/cv/cv.controller.ts`
 - `apps/opticv-be/src/app/optimization/optimization.controller.ts`
 - `apps/opticv-be/src/app/optimization/optimization.service.ts`
 
 **Shared types:**
+
 - `packages/shared/datatypes/src/lib/datatypes.ts`
 
 **Frontend:**
+
 - `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.ts`
 - `apps/opticv-web/src/app/features/cv-optimization/cv-optimization.html`
 - `apps/opticv-web/src/app/features/cv-optimization/services/cv-optimization-api.service.ts`

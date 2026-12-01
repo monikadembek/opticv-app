@@ -155,7 +155,10 @@ describe('CvTemplateSelector', () => {
     });
 
     it('locks templates outside allowedTemplateIds', () => {
-      fixture.componentRef.setInput('allowedTemplateIds', ['default', 'classic']);
+      fixture.componentRef.setInput('allowedTemplateIds', [
+        'default',
+        'classic',
+      ]);
       fixture.detectChanges();
 
       expect(component.isLocked('default')).toBe(false);
@@ -164,7 +167,10 @@ describe('CvTemplateSelector', () => {
     });
 
     it('select() is a no-op for a locked template', () => {
-      fixture.componentRef.setInput('allowedTemplateIds', ['default', 'classic']);
+      fixture.componentRef.setInput('allowedTemplateIds', [
+        'default',
+        'classic',
+      ]);
       fixture.detectChanges();
 
       component.select('modern');
@@ -173,7 +179,10 @@ describe('CvTemplateSelector', () => {
     });
 
     it('select() still works for an allowed template', () => {
-      fixture.componentRef.setInput('allowedTemplateIds', ['default', 'classic']);
+      fixture.componentRef.setInput('allowedTemplateIds', [
+        'default',
+        'classic',
+      ]);
       fixture.detectChanges();
 
       component.select('classic');
@@ -182,7 +191,10 @@ describe('CvTemplateSelector', () => {
     });
 
     it('renders aria-disabled on locked template cards', () => {
-      fixture.componentRef.setInput('allowedTemplateIds', ['default', 'classic']);
+      fixture.componentRef.setInput('allowedTemplateIds', [
+        'default',
+        'classic',
+      ]);
       fixture.detectChanges();
 
       const modernCard = fixture.nativeElement.querySelector(

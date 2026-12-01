@@ -20,7 +20,7 @@ Once the hidden render is complete (fonts loaded, layout done), the component re
 
 ### Step 3 — Render one card per page using a CSS "window" trick
 
-For each page, the component renders the *full* CV again inside a box that is only `939px` tall with `overflow: hidden`. Then it uses `translateY` to scroll the content up by `939px × page index`:
+For each page, the component renders the _full_ CV again inside a box that is only `939px` tall with `overflow: hidden`. Then it uses `translateY` to scroll the content up by `939px × page index`:
 
 - Page 1: content starts at 0px → shows the top 939px
 - Page 2: content shifted up by 939px → shows the next 939px
@@ -34,13 +34,13 @@ A loading spinner is shown while measurement is in progress, then replaced by th
 
 ## Key Constants
 
-| Constant | Value | Meaning |
-|---|---|---|
-| `A4_HEIGHT_PX` | 1123px | Full A4 page height |
-| `PAGE_MARGIN_PX` | 32px | Page shell padding (top + bottom) |
-| `CONTENT_MARGIN_PX` | 60px | Inner content padding matching PDF export margins |
-| `CLIP_HEIGHT_PX` | 1059px | A4 minus page shell padding (1123 − 32×2) |
-| `CONTENT_HEIGHT_PX` | 939px | Usable content per page (1059 − 60×2) |
+| Constant            | Value  | Meaning                                           |
+| ------------------- | ------ | ------------------------------------------------- |
+| `A4_HEIGHT_PX`      | 1123px | Full A4 page height                               |
+| `PAGE_MARGIN_PX`    | 32px   | Page shell padding (top + bottom)                 |
+| `CONTENT_MARGIN_PX` | 60px   | Inner content padding matching PDF export margins |
+| `CLIP_HEIGHT_PX`    | 1059px | A4 minus page shell padding (1123 − 32×2)         |
+| `CONTENT_HEIGHT_PX` | 939px  | Usable content per page (1059 − 60×2)             |
 
 ## Relevant Files
 

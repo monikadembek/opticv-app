@@ -1,0 +1,157 @@
+<span
+  class="inline-flex"
+  [pTooltip]="blockedReason() ?? ''"
+  [tooltipDisabled]="!blockedReason()"
+  tooltipPosition="top"
+  [attr.tabindex]="blockedReason() ? 0 : null"
+  [attr.role]="blockedReason() ? 'group' : null"
+  [attr.aria-label]="blockedReason() ? ariaLabel() + ' (unavailable)' : null"
+  [attr.aria-describedby]="blockedReason() ? reasonId : null"
+  (focus)="showBlockedTooltip()"
+  (blur)="hideBlockedTooltip()"
+>
+  <button
+    #trigger
+    type="button"
+    class="assist-trigger"
+    [attr.aria-label]="ariaLabel()"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? panelId : null"
+    [attr.aria-busy]="loading()"
+    [disabled]="isBlocked() || loading()"
+    (click)="open($event)"
+  >
+    @if (loading()) {
+    <i class="pi pi-spin pi-spinner text-xs" aria-hidden="true"></i>
+    } @else {
+    <span aria-hidden="true">✨</span>
+    }
+    <span>{{ label() }}</span>
+  </button>
+</span>
+@if (blockedReason(); as reason) {
+<span [id]="reasonId" class="sr-only">{{ reason }}</span>
+}
+
+<p-popover ariaLabel="AI suggestions" (onShow)="onShow()" (onHide)="onHide()">
+  <div
+    #panel
+    [id]="panelId"
+    role="dialog"
+    aria-label="AI suggestions"
+    class="flex w-[min(28rem,85vw)] flex-col gap-3"
+  >
+    <div role="status" aria-live="polite" class="sr-only">
+      {{ statusMessage() }}
+    </div>
+
+    @switch (state().status) { @case ('loading') {
+    <p class="flex items-center gap-2 text-sm text-(--text-body)">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      Generating suggestions…
+    </p>
+    } @case ('error') { @if (errorReason() === 'rate-limit') {
+    <p class="text-sm text-(--text-body)">
+      Too many requests, try again later.
+    </p>
+    } @else {
+    <p class="text-sm text-(--text-body)">
+      Couldn't generate suggestions. Your credit was not used.
+    </p>
+    <div>
+      <p-button
+        label="Try again"
+        icon="pi pi-refresh"
+        size="small"
+        [outlined]="true"
+        (onClick)="request()"
+      />
+    </div>
+    } } @case ('ready') { @if (result(); as result) { @if (result.kind ===
+    'variants') {
+    <ul class="flex flex-col gap-3" aria-label="Suggestions">
+      @for (item of result.items; track $index; let i = $index) {
+      <li
+        class="flex flex-col gap-2 rounded-md border border-(--border-subtle) p-3"
+      >
+        @if (item.label) {
+        <span
+          class="text-xs font-semibold uppercase tracking-wide text-(--text-muted)"
+          >{{ item.label }}</span
+        >
+        }
+        <p class="text-sm text-(--text-strong)">{{ item.text }}</p>
+        @if (item.hasPlaceholder) {
+        <span
+          class="self-start rounded-full border border-amber-300 bg-amber-50 px-2 text-xs leading-[1.6] text-amber-800"
+          >Fill in the placeholder</span
+        >
+        }
+        <div class="flex flex-wrap gap-2">
+          <p-button
+            label="Use"
+            size="small"
+            [ariaLabel]="'Use suggestion ' + (i + 1)"
+            (onClick)="useItem(item)"
+          />
+          <p-button
+            [label]="copiedIndex() === i ? 'Copied' : 'Copy'"
+            size="small"
+            [outlined]="true"
+            [ariaLabel]="'Copy suggestion ' + (i + 1)"
+            (onClick)="copy(i, item.text)"
+          />
+          <p-button
+            label="Dismiss"
+            size="small"
+            [text]="true"
+            [ariaLabel]="'Dismiss suggestion ' + (i + 1)"
+            (onClick)="dismiss(i)"
+          />
+        </div>
+      </li>
+      }
+    </ul>
+    } @else { @if (result.skills.length === 0) {
+    <p class="text-sm text-(--text-body)">
+      No new skills to suggest — your list looks complete
+    </p>
+    } @else {
+    <ul class="flex flex-wrap gap-2" aria-label="Suggested skills">
+      @for (skill of result.skills; track skill) {
+      <li>
+        <p-button
+          [label]="skill"
+          icon="pi pi-plus"
+          size="small"
+          [rounded]="true"
+          [outlined]="true"
+          [ariaLabel]="'Add skill ' + skill"
+          (onClick)="addSkill(skill)"
+        />
+      </li>
+      }
+    </ul>
+    <div>
+      <p-button
+        label="Add all"
+        size="small"
+        [ariaLabel]="'Add all ' + result.skills.length + ' suggested skills'"
+        (onClick)="addAllSkills()"
+      />
+    </div>
+    } }
+    <div class="border-t border-(--border-subtle) pt-2">
+      <p-button
+        label="Try again"
+        icon="pi pi-refresh"
+        size="small"
+        [text]="true"
+        ariaLabel="Generate new suggestions"
+        (onClick)="request()"
+      />
+    </div>
+    } } @default {} }
+  </div>
+</p-popover>

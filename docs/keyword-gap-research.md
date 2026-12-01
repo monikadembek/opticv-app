@@ -60,9 +60,9 @@ Explanatory line added for each collapsible group in `keyword-gap.html`, matchin
 
 ```html
 <p class="text-sm text-surface-800">
-  <span class="font-semibold">Acronym issues</span> - terms written
-  differently than the job description (e.g. spelled out vs. abbreviated)
-  that may not be picked up by ATS keyword matching
+  <span class="font-semibold">Acronym issues</span> - terms written differently
+  than the job description (e.g. spelled out vs. abbreviated) that may not be
+  picked up by ATS keyword matching
 </p>
 ```
 

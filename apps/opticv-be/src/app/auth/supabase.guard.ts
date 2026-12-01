@@ -21,10 +21,11 @@ export class SupabaseGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const authHeader = request.headers['authorization'];
 
-    const token =
-      authHeader?.startsWith('Bearer ') ? authHeader.slice(7)
-      : typeof request.query['token'] === 'string' ? request.query['token']
-      : null;
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : typeof request.query['token'] === 'string'
+        ? request.query['token']
+        : null;
 
     if (!token) {
       throw new UnauthorizedException();

@@ -10,7 +10,17 @@ import { UsageLogService } from './services/usage-log.service';
 @Module({
   imports: [AuthModule, PrismaModule, ConfigModule],
   controllers: [],
-  providers: [OpenAiService, PromptService, CostCalculatorService, UsageLogService],
-  exports: [OpenAiService, PromptService, CostCalculatorService, UsageLogService],
+  providers: [
+    OpenAiService,
+    PromptService,
+    CostCalculatorService,
+    UsageLogService,
+  ],
+  exports: [
+    OpenAiService,
+    PromptService,
+    CostCalculatorService,
+    UsageLogService,
+  ],
 })
 export class AiModule {}
