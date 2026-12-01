@@ -153,6 +153,7 @@ export class Pricing implements OnInit {
       `${count(limits.features.COVER_LETTER, 'cover letter')} per month`,
       `${count(limits.features.INTERVIEW_PREP, 'interview prep guide')} per month`,
       `${count(limits.features.LINKEDIN, 'LinkedIn content generation')} per month`,
+      `${count(limits.features.CV_ASSIST, 'AI writing assist')} per month`,
       templates,
     ];
   }

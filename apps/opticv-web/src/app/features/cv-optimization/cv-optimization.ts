@@ -207,6 +207,7 @@ const FEATURE_LABELS: Record<LimitedFeature, string> = {
   INTERVIEW_PREP: 'Interview prep',
   LINKEDIN: 'LinkedIn',
   CV_BUILDER: 'CV Builder',
+  CV_ASSIST: 'AI writing assist',
 };
 
 const GENERIC_FAILURE_MESSAGE =

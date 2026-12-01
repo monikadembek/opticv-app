@@ -89,8 +89,8 @@
       </div>
     </div>
 
-    @if (planUsageStore.optimizationQuota() || planUsageStore.cvBuilderQuota())
-    {
+    @if (planUsageStore.optimizationQuota() || planUsageStore.cvBuilderQuota()
+    || planUsageStore.cvAssistQuota()) {
     <section
       class="flex-3 flex flex-col gap-4 rounded-lg border border-(--border-subtle) p-4"
       aria-label="Usage"
@@ -119,6 +119,16 @@
         [resetLabel]="planUsageStore.resetLabel()"
         [canUpgrade]="planUsageStore.canUpgrade()"
         (upgradeClicked)="onUpgradeClicked('usage_meter_cv_builder')"
+      />
+      } @if (planUsageStore.cvAssistQuota(); as assistQuota) {
+      <app-usage-meter
+        label="AI assists used"
+        [used]="assistQuota.used"
+        [limit]="assistQuota.limit"
+        [resetsAt]="assistQuota.resetsAt"
+        [resetLabel]="planUsageStore.resetLabel()"
+        [canUpgrade]="planUsageStore.canUpgrade()"
+        (upgradeClicked)="onUpgradeClicked('usage_meter_cv_assist')"
       />
       }
     </section>

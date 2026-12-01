@@ -122,6 +122,9 @@ describe('Pricing', () => {
       expect(pro.textContent).toContain('50 CV uploads stored');
       expect(pro.textContent).toContain('30 CV optimizations per month');
       expect(pro.textContent).toContain('Multiple ATS-friendly CV templates');
+      expect(free.textContent).toContain('15 AI writing assists per month');
+      expect(basic.textContent).toContain('150 AI writing assists per month');
+      expect(pro.textContent).toContain('400 AI writing assists per month');
     });
 
     it('has a single h1', async () => {

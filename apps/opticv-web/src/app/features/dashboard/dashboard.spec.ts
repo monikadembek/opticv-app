@@ -35,11 +35,20 @@ const mockOptimizationQuota: QuotaStatus = {
   resetsAt: '2026-12-01T12:00:00.000Z',
 };
 
+const mockCvAssistQuota: QuotaStatus = {
+  feature: 'CV_ASSIST',
+  used: 4,
+  limit: 15,
+  remaining: 11,
+  resetsAt: '2026-12-01T12:00:00.000Z',
+};
+
 function createPlanUsageStoreMock() {
   return {
     optimizationQuota: signal<QuotaStatus | null>(null),
     storedCvs: signal<{ used: number; limit: number } | null>(null),
     cvBuilderQuota: signal<QuotaStatus | null>(null),
+    cvAssistQuota: signal<QuotaStatus | null>(null),
     cvBuilderBlockReason: signal<'CV_BUILDER' | 'STORED_CVS' | null>(null),
     isCvBuilderBlocked: signal(false),
     canUpgrade: signal(true),
@@ -714,6 +723,23 @@ describe('Dashboard', () => {
       const text = usageSection()?.textContent ?? '';
       expect(text).not.toContain('optimizations used');
       expect(text).toContain('1 of 5 CVs built');
+    });
+
+    it('shows AI assist usage after the CV builder meter', () => {
+      planUsageStore.cvBuilderQuota.set(mockCvBuilderQuota);
+      planUsageStore.cvAssistQuota.set(mockCvAssistQuota);
+      fixture.detectChanges();
+
+      const meters = usageSection()?.querySelectorAll('app-usage-meter');
+      expect(meters?.length).toBe(2);
+      expect(meters?.[1].textContent).toContain('4 of 15 AI assists used');
+    });
+
+    it('shows the panel when only the AI assist quota is loaded', () => {
+      planUsageStore.cvAssistQuota.set(mockCvAssistQuota);
+      fixture.detectChanges();
+
+      expect(usageSection()?.textContent).toContain('4 of 15 AI assists used');
     });
 
     it('shows an upgrade link only for meters near the limit', () => {

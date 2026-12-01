@@ -26,6 +26,12 @@ export const PlanUsageStore = signalStore(
       const quota = cvBuilderQuota();
       return quota !== null && quota.used >= quota.limit;
     });
+    const cvAssistQuota = computed<QuotaStatus | null>(
+      () =>
+        api.usageStatus
+          .value()
+          ?.quotas.find((quota) => quota.feature === 'CV_ASSIST') ?? null,
+    );
     const cvBuilderBlockReason = computed<CvBuilderBlockReason | null>(() => {
       if (isAtCvBuilderLimit()) return 'CV_BUILDER';
       if (isAtCvLimit()) return 'STORED_CVS';
@@ -60,6 +66,11 @@ export const PlanUsageStore = signalStore(
       isAtCvBuilderLimit,
       cvBuilderBlockReason,
       isCvBuilderBlocked: computed(() => cvBuilderBlockReason() !== null),
+      cvAssistQuota,
+      isAtCvAssistLimit: computed(() => {
+        const quota = cvAssistQuota();
+        return quota !== null && quota.used >= quota.limit;
+      }),
     };
   }),
   withMethods((_store, api = inject(UserSettingsApiService)) => ({

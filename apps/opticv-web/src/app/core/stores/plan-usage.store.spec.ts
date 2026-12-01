@@ -227,6 +227,35 @@ describe('PlanUsageStore', () => {
     });
   });
 
+  describe('cvAssistQuota', () => {
+    const assistQuota = (used: number, limit = 15): QuotaStatus => ({
+      feature: 'CV_ASSIST',
+      used,
+      limit,
+      remaining: Math.max(0, limit - used),
+      resetsAt: '2026-12-01T00:00:00.000Z',
+    });
+
+    it('is null and not at the limit when the quota is missing', () => {
+      usageStatus.set(usage);
+      const store = createStore();
+      expect(store.cvAssistQuota()).toBeNull();
+      expect(store.isAtCvAssistLimit()).toBe(false);
+    });
+
+    it('returns the CV_ASSIST quota below the limit', () => {
+      usageStatus.set({ ...usage, quotas: [...usage.quotas, assistQuota(3)] });
+      const store = createStore();
+      expect(store.cvAssistQuota()).toEqual(assistQuota(3));
+      expect(store.isAtCvAssistLimit()).toBe(false);
+    });
+
+    it('is at the limit when used reaches the limit', () => {
+      usageStatus.set({ ...usage, quotas: [assistQuota(15)] });
+      expect(createStore().isAtCvAssistLimit()).toBe(true);
+    });
+  });
+
   it('reload delegates to reloadUsageStatus', () => {
     createStore().reload();
     expect(reloadUsageStatus).toHaveBeenCalledOnce();
