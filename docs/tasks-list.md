@@ -2290,8 +2290,8 @@ Plan is included in the below file and divided in the 3 phases. For this task ju
 
 ## 142. Add elements of optimization to the CV Builder feature - phase 2 - AI micro actions
 
-**status: in progress**
-**time: 29.11.2026-30.11.2026**
+**status: done**
+**time: 29.11.2026-01.12.2026**
 
 Plan is included in the below file and divided in the 3 phases. The phase one has already been implemented. For this task just implement the second phase.
 @docs/cv-builder-optimization-plan.md
