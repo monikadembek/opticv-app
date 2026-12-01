@@ -204,13 +204,33 @@
             rows="4"
             [attr.aria-describedby]="summaryHintId"
             [ngModel]="summary()"
-            (ngModelChange)="summary.set($event)"
+            (ngModelChange)="onSummaryInput($event)"
           ></textarea>
-          <small [id]="summaryHintId" class="field-hint">
-            {{ healthReport().summaryWordCount }} {{
-            healthReport().summaryWordCount === 1 ? 'word' : 'words' }} ·
-            recommended {{ summaryRange }}
-          </small>
+          <div class="field-assist-row">
+            <small [id]="summaryHintId" class="field-hint">
+              {{ healthReport().summaryWordCount }} {{
+              healthReport().summaryWordCount === 1 ? 'word' : 'words' }} ·
+              recommended {{ summaryRange }}
+            </small>
+            <app-suggestion-popover
+              [label]="summaryAssistLabel()"
+              ariaLabel="Write or improve professional summary"
+              [disabled]="!canAssistSummary()"
+              disabledReason="Add an experience entry or skills first"
+              [requestFn]="summaryRequestFn"
+              (use)="applySummarySuggestion($event)"
+            />
+            @if (summaryUndo()) {
+            <button
+              type="button"
+              class="undo-link"
+              aria-label="Undo AI change to summary"
+              (click)="undoSummary()"
+            >
+              Undo
+            </button>
+            }
+          </div>
         </div>
       </app-section-card>
 
@@ -255,8 +275,30 @@
             id="skills-text"
             type="text"
             [ngModel]="skillsText()"
-            (ngModelChange)="skillsText.set($event)"
+            (ngModelChange)="onSkillsInput($event)"
           />
+          <div class="field-assist-row">
+            <app-suggestion-popover
+              label="Suggest skills"
+              ariaLabel="Suggest skills based on your experience"
+              [disabled]="!canAssistSkills()"
+              disabledReason="Add bullet points to your experience first"
+              [requestFn]="skillsRequestFn"
+              (skillAdded)="addSuggestedSkills([$event])"
+              (allSkillsAdded)="addSuggestedSkills($event)"
+              (closed)="endSkillsSession()"
+            />
+            @if (skillsUndo()) {
+            <button
+              type="button"
+              class="undo-link"
+              aria-label="Undo added skills"
+              (click)="undoSkills()"
+            >
+              Undo
+            </button>
+            }
+          </div>
         </div>
       </app-section-card>
 

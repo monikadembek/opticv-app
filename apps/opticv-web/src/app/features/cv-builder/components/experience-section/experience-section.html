@@ -94,6 +94,14 @@
           [ngModel]="bullet"
           (ngModelChange)="updateBullet(i, bi, $event)"
         />
+        <app-suggestion-popover
+          [label]="assistLabel(i, bi)"
+          [ariaLabel]="assistAriaLabel(item, i, bi)"
+          [disabled]="!canImproveBullet(bullet)"
+          disabledReason="Write a few words first"
+          [requestFn]="bulletRequestFn(i, bi)"
+          (use)="applyBulletSuggestion(i, bi, $event)"
+        />
         <button
           type="button"
           class="icon-btn"
@@ -104,17 +112,30 @@
           <i class="pi pi-times" aria-hidden="true"></i>
         </button>
       </div>
-      @if (hint) {
-      <div [id]="hintId(i, bi)" class="bullet-hint">
-        <span
-          >{{ hint.wordCount }} {{ hint.wordCount === 1 ? 'word' : 'words'
-          }}</span
+      @if (hint || hasUndo(i, bi)) {
+      <div class="bullet-hint">
+        @if (hint) {
+        <span [id]="hintId(i, bi)" class="bullet-hint-details">
+          <span
+            >{{ hint.wordCount }} {{ hint.wordCount === 1 ? 'word' : 'words'
+            }}</span
+          >
+          @for (badge of hint.badges; track badge) {
+          <span
+            class="bullet-badge rounded-full border border-amber-300 bg-amber-50 px-2 leading-[1.6] text-amber-800"
+            >{{ badgeLabels[badge] }}</span
+          >
+          }
+        </span>
+        } @if (hasUndo(i, bi)) {
+        <button
+          type="button"
+          class="undo-link"
+          [attr.aria-label]="'Undo AI change to bullet point ' + (bi + 1)"
+          (click)="undoBullet(i, bi)"
         >
-        @for (badge of hint.badges; track badge) {
-        <span
-          class="bullet-badge rounded-full border border-amber-300 bg-amber-50 px-2 leading-[1.6] text-amber-800"
-          >{{ badgeLabels[badge] }}</span
-        >
+          Undo
+        </button>
         }
       </div>
       } }

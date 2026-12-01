@@ -12,6 +12,7 @@ import type {
 } from '@opticv/datatypes';
 import { CvBuilder } from './cv-builder';
 import { CvApiService } from '../../core/services/cv-api.service';
+import { CvAssistApiService } from '../../core/services/cv-assist-api.service';
 import { By } from '@angular/platform-browser';
 import { CvStore } from '../../core/stores/cv.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
@@ -160,6 +161,7 @@ describe('CvBuilder', () => {
       imports: [CvBuilder],
       providers: [
         { provide: CvApiService, useValue: cvApiService },
+        { provide: CvAssistApiService, useValue: { assist: vi.fn() } },
         { provide: MessageService, useValue: messageService },
         { provide: Router, useValue: router },
         { provide: Location, useValue: location },
@@ -580,6 +582,7 @@ describe('CvBuilder', () => {
         imports: [CvBuilder],
         providers: [
           { provide: CvApiService, useValue: cvApiService },
+          { provide: CvAssistApiService, useValue: { assist: vi.fn() } },
           { provide: MessageService, useValue: messageService },
           { provide: Router, useValue: router },
           { provide: Location, useValue: location },
@@ -695,6 +698,7 @@ describe('CvBuilder', () => {
         imports: [CvBuilder],
         providers: [
           { provide: CvApiService, useValue: cvApiService },
+          { provide: CvAssistApiService, useValue: { assist: vi.fn() } },
           { provide: MessageService, useValue: messageService },
           { provide: Router, useValue: router },
           { provide: Location, useValue: location },
@@ -735,6 +739,7 @@ describe('CvBuilder', () => {
         imports: [CvBuilder],
         providers: [
           { provide: CvApiService, useValue: cvApiService },
+          { provide: CvAssistApiService, useValue: { assist: vi.fn() } },
           { provide: MessageService, useValue: messageService },
           { provide: Router, useValue: router },
           { provide: Location, useValue: location },
@@ -792,6 +797,7 @@ describe('CvBuilder', () => {
         imports: [CvBuilder],
         providers: [
           { provide: CvApiService, useValue: cvApiService },
+          { provide: CvAssistApiService, useValue: { assist: vi.fn() } },
           { provide: MessageService, useValue: messageService },
           { provide: Router, useValue: router },
           { provide: Location, useValue: location },
