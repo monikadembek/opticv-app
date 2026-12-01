@@ -17,6 +17,8 @@ import { StripeModule } from './stripe/stripe.module';
 import { SubscriptionModule } from './subscription/subscription.module';
 import { ApiThrottlerGuard } from './throttler/api-throttler.guard';
 import { createThrottlerStorage } from './throttler/throttler-storage.factory';
+import { buildThrottlers } from './throttler/throttler-config';
+import { CvAssistModule } from './cv-assist/cv-assist.module';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { APP_FILTER } from '@nestjs/core';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
@@ -45,28 +47,7 @@ import { SentryGlobalFilter } from '@sentry/nestjs/setup';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         storage: createThrottlerStorage(config),
-        throttlers: [
-          {
-            name: 'api-ip',
-            ttl: config.get<number>('throttler.apiIpTtl') ?? 900,
-            limit: config.get<number>('throttler.apiIpLimit') ?? 300,
-          },
-          {
-            name: 'api-user',
-            ttl: config.get<number>('throttler.apiUserTtl') ?? 900,
-            limit: config.get<number>('throttler.apiUserLimit') ?? 100,
-          },
-          {
-            name: 'ai-ip',
-            ttl: config.get<number>('throttler.aiIpTtl') ?? 3600,
-            limit: config.get<number>('throttler.aiIpLimit') ?? 50,
-          },
-          {
-            name: 'ai-user',
-            ttl: config.get<number>('throttler.aiUserTtl') ?? 3600,
-            limit: config.get<number>('throttler.aiUserLimit') ?? 10,
-          },
-        ],
+        throttlers: buildThrottlers(config),
       }),
     }),
     PrismaModule,
@@ -77,6 +58,7 @@ import { SentryGlobalFilter } from '@sentry/nestjs/setup';
     OptimizationModule,
     StripeModule,
     SubscriptionModule,
+    CvAssistModule,
   ],
   controllers: [AppController],
   providers: [

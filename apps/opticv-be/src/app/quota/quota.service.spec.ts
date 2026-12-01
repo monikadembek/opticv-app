@@ -3,7 +3,7 @@ import { ForbiddenException } from '@nestjs/common';
 import { QuotaService } from './quota.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { TIER_LIMITS } from '@opticv/datatypes';
+import { getEffectiveTier, TIER_LIMITS } from '@opticv/datatypes';
 
 const mockPrisma = {
   usageQuota: {
@@ -11,6 +11,9 @@ const mockPrisma = {
     updateMany: jest.fn(),
     findUniqueOrThrow: jest.fn(),
     findMany: jest.fn(),
+  },
+  subscription: {
+    findUnique: jest.fn(),
   },
   $transaction: jest.fn(),
 };
@@ -320,6 +323,78 @@ describe('QuotaService', () => {
 
       const cvOpt = result.find((r) => r.feature === 'CV_OPTIMIZATION');
       expect(cvOpt?.resetsAt).toBeNull();
+    });
+  });
+
+  describe('refund', () => {
+    it('decrements the matching counter only when it is above zero', async () => {
+      mockPrisma.usageQuota.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.refund('user-1', 'CV_ASSIST', PERIOD_START);
+
+      expect(mockPrisma.usageQuota.updateMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'user-1',
+          feature: 'CV_ASSIST',
+          periodStart: PERIOD_START,
+          count: { gt: 0 },
+        },
+        data: { count: { decrement: 1 } },
+      });
+    });
+
+    it('is a no-op when no row matches', async () => {
+      mockPrisma.usageQuota.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.refund('user-1', 'CV_ASSIST', PERIOD_START),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('resolveTierAndPeriod', () => {
+    it('falls back to FREE with the current date when there is no subscription', async () => {
+      mockPrisma.subscription.findUnique.mockResolvedValue(null);
+
+      const result = await service.resolveTierAndPeriod('user-1');
+
+      expect(result.tier).toBe('FREE');
+      expect(result.periodStart).toBeInstanceOf(Date);
+      expect(result.periodEnd).toBeNull();
+      expect(result.cancelAtPeriodEnd).toBe(false);
+    });
+
+    it('returns the subscription tier and period for an active subscription', async () => {
+      mockPrisma.subscription.findUnique.mockResolvedValue({
+        tier: 'PRO',
+        status: 'ACTIVE',
+        currentPeriodStart: PERIOD_START,
+        currentPeriodEnd: PERIOD_END,
+        cancelAtPeriodEnd: true,
+      });
+
+      const result = await service.resolveTierAndPeriod('user-1');
+
+      expect(result).toEqual({
+        tier: 'PRO',
+        periodStart: PERIOD_START,
+        periodEnd: PERIOD_END,
+        cancelAtPeriodEnd: true,
+      });
+    });
+
+    it('uses the effective tier for a past-due subscription', async () => {
+      mockPrisma.subscription.findUnique.mockResolvedValue({
+        tier: 'PRO',
+        status: 'PAST_DUE',
+        currentPeriodStart: PERIOD_START,
+        currentPeriodEnd: PERIOD_END,
+        cancelAtPeriodEnd: false,
+      });
+
+      const result = await service.resolveTierAndPeriod('user-1');
+
+      expect(result.tier).toBe(getEffectiveTier('PRO', 'PAST_DUE'));
     });
   });
 });

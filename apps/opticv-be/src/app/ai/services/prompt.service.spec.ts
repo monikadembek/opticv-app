@@ -28,6 +28,24 @@ describe('PromptService', () => {
     service = module.get(PromptService);
   });
 
+  describe('renderTemplate', () => {
+    it('replaces known placeholders and leaves unknown ones untouched', () => {
+      const result = service.renderTemplate(
+        '<bullet>{{bullet}}</bullet> {{unknown}}',
+        { bullet: 'Built a thing' },
+      );
+
+      expect(result).toBe('<bullet>Built a thing</bullet> {{unknown}}');
+    });
+
+    it('does not inject the shared optimization context', () => {
+      const result = service.renderTemplate('A {{SHARED_CONTEXT}} B', {});
+
+      expect(result).toBe('A {{SHARED_CONTEXT}} B');
+      expect(result).not.toContain('<resume>');
+    });
+  });
+
   describe('buildUserPrompt', () => {
     it('replaces {{SHARED_CONTEXT}} with the interpolated shared context block', () => {
       const result = service.buildUserPrompt(
