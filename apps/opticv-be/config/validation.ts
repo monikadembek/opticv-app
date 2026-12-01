@@ -44,5 +44,9 @@ export const validationSchema = Joi.object({
   THROTTLER_AI_IP_LIMIT: Joi.number().default(50),
   THROTTLER_AI_USER_TTL: Joi.number().default(3600),
   THROTTLER_AI_USER_LIMIT: Joi.number().default(10),
+  THROTTLER_ASSIST_IP_TTL: Joi.number().default(3600),
+  THROTTLER_ASSIST_IP_LIMIT: Joi.number().default(200),
+  THROTTLER_ASSIST_USER_TTL: Joi.number().default(3600),
+  THROTTLER_ASSIST_USER_LIMIT: Joi.number().default(60),
   THROTTLER_STORAGE: Joi.string().valid('memory', 'redis').default('memory'),
 });

@@ -61,6 +61,16 @@ export const configuration = () => ({
     aiIpLimit: parseInt(process.env.THROTTLER_AI_IP_LIMIT || '50', 10),
     aiUserTtl: parseInt(process.env.THROTTLER_AI_USER_TTL || '3600', 10),
     aiUserLimit: parseInt(process.env.THROTTLER_AI_USER_LIMIT || '10', 10),
+    assistIpTtl: parseInt(process.env.THROTTLER_ASSIST_IP_TTL || '3600', 10),
+    assistIpLimit: parseInt(process.env.THROTTLER_ASSIST_IP_LIMIT || '200', 10),
+    assistUserTtl: parseInt(
+      process.env.THROTTLER_ASSIST_USER_TTL || '3600',
+      10,
+    ),
+    assistUserLimit: parseInt(
+      process.env.THROTTLER_ASSIST_USER_LIMIT || '60',
+      10,
+    ),
     storage:
       process.env.THROTTLER_STORAGE === 'redis'
         ? ('redis' as const)

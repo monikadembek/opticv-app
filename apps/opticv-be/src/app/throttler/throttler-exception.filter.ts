@@ -7,6 +7,8 @@ const RETRY_AFTER_HEADERS = [
   'Retry-After-api-user',
   'Retry-After-ai-ip',
   'Retry-After-ai-user',
+  'Retry-After-assist-ip',
+  'Retry-After-assist-user',
 ];
 
 const DEFAULT_RETRY_AFTER = 900;
