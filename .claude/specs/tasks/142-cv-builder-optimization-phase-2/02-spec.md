@@ -78,7 +78,7 @@ This needs:
 
 **Shared datatypes**
 
-- Add `CV_ASSIST` to `LimitedFeature` and to `TIER_LIMITS` with FREE **15**, BASIC **150**, PRO **400** per period.
+- Add `CV_ASSIST` to `LimitedFeature` and to `TIER_LIMITS` with FREE **5**, BASIC **50**, PRO **100** per period.
 - Add the request and response types for the 3 assist actions (see Data / API).
 
 **Backend: database and prompts**
@@ -365,7 +365,7 @@ All `ttl` values are converted to milliseconds when passed to `ThrottlerModule`.
 
 ## Assumptions
 
-- The quota limits are FREE 15, BASIC 150 and PRO 400 per billing period, taken from the plan. The user did not override them during clarification.
+- The quota limits are FREE 5, BASIC 50 and PRO 100 per billing period. This is a deliberate choice made after implementation; it replaces the example values (15 / 150 / 400) in `docs/cv-builder-optimization-plan.md`.
 - The `assist-ip` limit of 200 per hour is not given in the plan. It is set high enough for shared IPs and can be tuned by env var.
 - A successful call that returns an empty skills list still consumes a credit, because the AI call itself succeeded.
 - "Try again" in the popover consumes a new credit.

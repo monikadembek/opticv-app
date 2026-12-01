@@ -40,7 +40,7 @@
 File: `packages/shared/datatypes/src/lib/datatypes.ts`
 
 - [ ] Add `'CV_ASSIST'` to the `LimitedFeature` union.
-- [ ] Add `CV_ASSIST` to `TIER_LIMITS[*].features`: FREE 15, BASIC 150, PRO 400.
+- [ ] Add `CV_ASSIST` to `TIER_LIMITS[*].features`: FREE 5, BASIC 50, PRO 100 (deliberate choice; lower than the 15 / 150 / 400 example in `docs/cv-builder-optimization-plan.md`).
 - [ ] `export type CvAssistAction = 'bullet' | 'summary' | 'skills'`, plus `export const CV_ASSIST_ACTIONS = ['bullet', 'summary', 'skills'] as const`.
 - [ ] Add `CV_ASSIST_LIMITS` (as const), the single source for the DTO limits and the frontend trimming:
   - `bulletMaxChars: 500`, `roleFieldMaxChars: 150`, `siblingBulletsMax: 10`

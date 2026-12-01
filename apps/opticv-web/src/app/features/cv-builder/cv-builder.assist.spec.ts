@@ -151,6 +151,16 @@ describe('CvBuilder AI assist', () => {
       expect(component.summaryAssistLabel()).toBe('Improve summary');
     });
 
+    it('starts the accessible name with the visible label', () => {
+      expect(component.summaryAssistAriaLabel()).toBe(
+        'Write summary with AI suggestions',
+      );
+      component.summary.set('Some text');
+      expect(component.summaryAssistAriaLabel()).toBe(
+        'Improve summary with AI suggestions',
+      );
+    });
+
     it('is only available with an experience title or skills', () => {
       expect(component.canAssistSummary()).toBe(false);
       component.skillsText.set('Angular');

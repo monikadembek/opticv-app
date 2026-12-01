@@ -92,8 +92,12 @@ export class ExperienceSection {
     index: number,
     bulletIndex: number,
   ): string {
+    // The accessible name starts with the visible label (WCAG 2.5.3 Label in Name).
     const role = item.title?.trim() || `experience ${index + 1}`;
-    return `Improve bullet point ${bulletIndex + 1} of ${role}`;
+    const target = `bullet point ${bulletIndex + 1} of ${role}`;
+    return this.assistLabel(index, bulletIndex) === 'Add impact'
+      ? `Add impact to ${target}`
+      : `Improve ${target}`;
   }
 
   hasUndo(index: number, bulletIndex: number): boolean {

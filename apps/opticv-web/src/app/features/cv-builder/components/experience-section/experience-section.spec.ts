@@ -167,6 +167,9 @@ describe('ExperienceSection', () => {
       fixture.detectChanges();
 
       expect(popover().label()).toBe('Add impact');
+      expect(popover().ariaLabel()).toBe(
+        'Add impact to bullet point 1 of Engineer',
+      );
     });
 
     it('labels the button "Improve" otherwise', () => {

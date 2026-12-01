@@ -214,7 +214,7 @@
             </small>
             <app-suggestion-popover
               [label]="summaryAssistLabel()"
-              ariaLabel="Write or improve professional summary"
+              [ariaLabel]="summaryAssistAriaLabel()"
               [disabled]="!canAssistSummary()"
               disabledReason="Add an experience entry or skills first"
               [requestFn]="summaryRequestFn"

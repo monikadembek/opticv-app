@@ -254,6 +254,10 @@ export class CvBuilder implements HasUnsavedChanges {
   readonly summaryAssistLabel = computed(() =>
     this.summary()?.trim() ? 'Improve summary' : 'Write summary',
   );
+  // The accessible name starts with the visible label (WCAG 2.5.3 Label in Name).
+  readonly summaryAssistAriaLabel = computed(
+    () => `${this.summaryAssistLabel()} with AI suggestions`,
+  );
   readonly summaryUndo = signal<{ previous: string | null } | null>(null);
   readonly skillsUndo = signal<{ previous: string } | null>(null);
   private readonly skillsSessionOpen = signal(false);
