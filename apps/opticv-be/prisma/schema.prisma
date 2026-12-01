@@ -24,6 +24,7 @@ enum LimitedFeature {
   INTERVIEW_PREP
   LINKEDIN
   CV_BUILDER
+  CV_ASSIST
 }
 
 enum SubscriptionStatus {
@@ -41,6 +42,9 @@ enum PromptType {
   COVER_LETTER
   INTERVIEW_PREP
   LINKEDIN_REWRITE
+  ASSIST_BULLET
+  ASSIST_SUMMARY
+  ASSIST_SKILLS
 }
 
 enum OutputStatus {
