@@ -614,7 +614,6 @@ export class CvBuilder implements HasUnsavedChanges {
           summary: 'Success',
           detail: 'CV saved',
         });
-        this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         this.saving.set(false);

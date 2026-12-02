@@ -2300,10 +2300,20 @@ Plan is included in the below file and divided in the 3 phases. The phase one ha
 
 ## 143. Clicking Save button in cv builder page should not navigate away from the page.
 
-**status: todo**
-**time: 30.11.2026**
+**status: done**
+**time: 02.12.2026**
 
-Currently clicking the Save button in the cv-builder page naviagtes to dashoard page, it should only save cv and not navigate anywhere.
+Currently clicking the Save button in the cv-builder page navigates to dashoard page, it should only save cv and not navigate away from the builder.
+
+---
+
+## 144. Change edit and rename buttons in dashbard
+
+**status: todo**
+**time: 02.12.2026**
+
+- put rename button next to cv document title
+- on edit button put Edit text instead of icon
 
 ---
 

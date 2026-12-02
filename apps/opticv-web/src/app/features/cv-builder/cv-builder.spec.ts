@@ -217,10 +217,9 @@ describe('CvBuilder', () => {
       expect(cvApiService.updateStructuredData).not.toHaveBeenCalled();
     });
 
-    it('navigates to dashboard and shows success toast after save', () => {
+    it('shows success toast after save', () => {
       component.save();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
       expect(messageService.add).toHaveBeenCalledWith(
         expect.objectContaining({ severity: 'success', detail: 'CV saved' }),
       );
@@ -637,7 +636,6 @@ describe('CvBuilder', () => {
       component.save();
 
       expect(cvApiService.renameCv).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
     });
 
     it('renames after updating structured data when the name changed', () => {
