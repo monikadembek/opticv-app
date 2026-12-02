@@ -2309,7 +2309,7 @@ Currently clicking the Save button in the cv-builder page navigates to dashoard 
 
 ## 144. Change edit and rename buttons in dashbard
 
-**status: todo**
+**status: doe**
 **time: 02.12.2026**
 
 - put rename button next to cv document title

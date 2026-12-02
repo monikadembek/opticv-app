@@ -72,6 +72,16 @@
           aria-hidden="true"
         ></i>
         } } {{ file.name }}
+        <p-button
+          icon="pi pi-pencil"
+          severity="secondary"
+          size="small"
+          [text]="true"
+          styleClass="action-icon-btn"
+          title="Rename"
+          ariaLabel="Rename"
+          (onClick)="renameCv(file)"
+        />
         <span class="flex items-center gap-1 text-xs ml-0.5 mt-0.5">
           @switch (file.parseStatus) { @case ('PENDING') {
           <i
@@ -110,7 +120,7 @@
             (onClick)="optimizeCv(file)"
           />
           <p-button
-            icon="pi pi-pencil"
+            label="Edit"
             severity="secondary"
             size="small"
             [text]="true"
@@ -123,16 +133,7 @@
             "
             (onClick)="editCv(file)"
           />
-          <p-button
-            icon="pi pi-pen-to-square"
-            severity="secondary"
-            size="small"
-            [text]="true"
-            styleClass="action-icon-btn"
-            title="Rename"
-            ariaLabel="Rename"
-            (onClick)="renameCv(file)"
-          />
+
           @if (file.storageKey) {
           <p-button
             icon="pi pi-download"
