@@ -168,9 +168,7 @@ describe('CvFileList', () => {
 
   describe('Rename button', () => {
     const renameButtons = () =>
-      fixture.debugElement.queryAll(
-        By.css('p-button[icon="pi pi-pen-to-square"]'),
-      );
+      fixture.debugElement.queryAll(By.css('p-button[ariaLabel="Rename"]'));
 
     it('is rendered and enabled for every row', () => {
       expect(renameButtons().length).toBe(mockFiles.length);
@@ -233,14 +231,14 @@ describe('CvFileList', () => {
   describe('Edit button state', () => {
     it('is enabled when extractionStatus is COMPLETED', () => {
       const buttons = fixture.debugElement.queryAll(
-        By.css('p-button[icon="pi pi-pencil"]'),
+        By.css('p-button[label="Edit"]'),
       );
       expect(buttons[0].componentInstance.disabled).toBeFalsy();
     });
 
     it('is disabled when extractionStatus is not COMPLETED', () => {
       const buttons = fixture.debugElement.queryAll(
-        By.css('p-button[icon="pi pi-pencil"]'),
+        By.css('p-button[label="Edit"]'),
       );
       expect(buttons[1].componentInstance.disabled).toBeTruthy();
     });
