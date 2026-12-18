@@ -154,3 +154,21 @@ p-menubar {
   white-space: nowrap;
   pointer-events: none;
 }
+
+::ng-deep .p-overlaybadge .p-badge {
+  top: -4px !important;
+  right: 8px !important;
+}
+
+::ng-deep .p-menubar-root-list {
+  height: 60px;
+}
+
+::ng-deep .p-menubar-root-list li {
+  height: 60px;
+}
+
+::ng-deep .p-menubar-item-content {
+  height: 60px;
+  display: flex;
+}

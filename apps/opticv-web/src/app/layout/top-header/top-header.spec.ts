@@ -99,6 +99,7 @@ describe('TopHeader', () => {
       expect(component.items![2]['route']).toBe('/upload-cv');
       expect(component.items![3].label).toBe('CV Builder');
       expect(component.items![3]['route']).toBe('/cv-builder');
+      expect(component.items![3]['beta']).toBe(true);
       expect(component.items![4].label).toBe('Optimize CV');
       expect(component.items![4]['route']).toBe('/cv-optimization');
       expect(component.items![5].label).toBe('Pricing');

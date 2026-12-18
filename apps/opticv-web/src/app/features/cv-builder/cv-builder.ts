@@ -46,6 +46,8 @@ import { CvStore } from '../../core/stores/cv.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
 import { PlanUsageStore } from '../../core/stores/plan-usage.store';
 import { UsageMeter } from '../../shared/usage-meter/usage-meter';
+import { BadgeModule } from 'primeng/badge';
+import { BetaNotice } from '../../shared/beta-notice/beta-notice';
 import { SectionCard } from '../cv-optimization/components/section-card/section-card';
 import { CvA4Preview } from '../cv-optimization/components/cv-a4-preview/cv-a4-preview';
 import { CvExportDialog } from '../cv-optimization/components/cv-export-dialog/cv-export-dialog';
@@ -134,6 +136,8 @@ type EntryLimitBlock =
     TabsModule,
     CvHealthPanel,
     SuggestionPopover,
+    BadgeModule,
+    BetaNotice,
   ],
   templateUrl: './cv-builder.html',
   styleUrl: './cv-builder.css',

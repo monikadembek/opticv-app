@@ -28,6 +28,7 @@ import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { CvApiService } from '../../core/services/cv-api.service';
 import { PlanUsageStore } from '../../core/stores/plan-usage.store';
 import { UsageMeter } from '../../shared/usage-meter/usage-meter';
+import { BetaNotice } from '../../shared/beta-notice/beta-notice';
 import { RenameCvDialog } from './components/rename-cv-dialog/rename-cv-dialog';
 import { getCvSource, getErrorMessage } from '../../shared/utils';
 
@@ -44,6 +45,7 @@ import { getCvSource, getErrorMessage } from '../../shared/utils';
     DatePipe,
     UsageMeter,
     RenameCvDialog,
+    BetaNotice,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',

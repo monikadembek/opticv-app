@@ -2309,11 +2309,36 @@ Currently clicking the Save button in the cv-builder page navigates to dashoard 
 
 ## 144. Change edit and rename buttons in dashbard
 
-**status: doe**
+**status: done**
 **time: 02.12.2026**
 
 - put rename button next to cv document title
 - on edit button put Edit text instead of icon
+
+---
+
+## 145. Indicate that CV Builder feature is in Beta state
+
+**status: done**
+**time: 18.12.2026**
+
+- put 'BETA' badge on the CV Builder menu item
+- add information in Dashboard and CB Builder that this feature is in Beta state
+
+---
+
+## 146. Bug - CV Builder shows health score 36/100 for new empty cv, it should show 0/100
+
+**status: in progress**
+**time: 18.12.2026**
+
+When we open CV Builder to create new cv and the form is empty, used haven't provided any data yet, the health score shows 36/100, it should show 0/100 for empty CV.
+
+---
+
+## 147. Allow choosing style of rewriting bullets in cv-optimization feature
+
+- offer more styles than just achievement oriented
 
 ---
 

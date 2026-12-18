@@ -21,6 +21,7 @@ import { UserGuideStore } from '../../core/stores/user-guide.store';
 import { UserSettingsApiService } from '../../core/services/user-settings-api.service';
 import { BillingRedirectService } from '../../core/services/billing-redirect.service';
 import { PlanUsageStore } from '../../core/stores/plan-usage.store';
+import { OverlayBadgeModule } from 'primeng/overlaybadge';
 
 const TIER_LABELS: Record<SubscriptionTier, string> = {
   FREE: 'Free',
@@ -43,6 +44,7 @@ const TIER_BADGE_CLASSES: Record<SubscriptionTier, string> = {
     ButtonModule,
     RouterLink,
     RouterLinkActive,
+    OverlayBadgeModule,
   ],
   templateUrl: './top-header.html',
   styleUrl: './top-header.css',
@@ -154,6 +156,7 @@ export class TopHeader {
         {
           label: 'CV Builder',
           route: '/cv-builder',
+          beta: true,
         },
         {
           label: 'Optimize CV',

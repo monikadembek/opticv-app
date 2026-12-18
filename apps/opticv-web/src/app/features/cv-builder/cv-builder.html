@@ -84,8 +84,13 @@
 } @else {
 <div class="builder-layout">
   <div class="builder-header">
-    <h1 class="builder-heading">{{ cvId() ? 'Edit CV' : 'Create CV' }}</h1>
+    <h1 class="builder-heading flex items-center gap-3">
+      {{ cvId() ? 'Edit CV' : 'Create CV' }}
+      <p-badge value="BETA" severity="danger" />
+    </h1>
   </div>
+
+  <app-beta-notice />
 
   <div class="builder-content">
     <div class="builder-form">

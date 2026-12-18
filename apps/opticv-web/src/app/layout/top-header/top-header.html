@@ -18,7 +18,11 @@
           routerLinkActive="active"
           class="p-menubar-item-link header__menu-link"
         >
-          {{ item.label }}
+          @if (item['beta']) {
+          <p-overlaybadge value="BETA" severity="danger" badgeSize="small">
+            <span>{{ item.label }}</span>
+          </p-overlaybadge>
+          } @else { {{ item.label }} }
         </a>
       </ng-template>
       <ng-template #end>
