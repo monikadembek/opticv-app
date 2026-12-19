@@ -169,6 +169,14 @@ describe('CvBuilder health checks', () => {
       );
     });
 
+    it('labels the Checks tab with a score of 0 for a new empty CV', () => {
+      const issues = component.healthReport().issues.length;
+      const checksTab = element().querySelectorAll('[role="tab"]')[1];
+      expect(checksTab.getAttribute('aria-label')).toBe(
+        `Checks, score 0 out of 100, ${issues} issues`,
+      );
+    });
+
     it('keeps the preview mounted while the Checks tab is active', () => {
       component.onSideTabChange('checks');
       fixture.detectChanges();
