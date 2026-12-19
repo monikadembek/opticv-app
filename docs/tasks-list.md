@@ -2338,8 +2338,8 @@ When we open CV Builder to create new cv and the form is empty, used haven't pro
 
 ## 147. CV Builder health score should reflect how complete the CV is
 
-**status: todo**
-**time:**
+**status: done**
+**time: 19.12.2026**
 
 The CV health score in CV Builder only counts problems (it starts at 100 and subtracts penalties), so it doesn't show how complete the CV is. A CV with only name, email and phone filled in scores 71/100 ("Good start"), even though summary, experience and skills are all missing. A missing section costs the same as a single small mistake: summary and skills missing are only warnings (-5 each), and experience missing is critical but capped at -15 per rule.
 
