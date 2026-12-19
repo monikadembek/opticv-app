@@ -1,4 +1,5 @@
 import type { CvStructuredData } from '@opticv/datatypes';
+import { completenessRatio } from './completeness';
 import { SECTION_ORDER, SEVERITY_ORDER } from './cv-health.constants';
 import type {
   AnalyzeCvOptions,
@@ -69,7 +70,9 @@ export function analyzeCv(
   const english = isLikelyEnglish(collectWritingText(cv));
   const context: RuleContext = { cv, options, english };
   const issues = sortIssues(RULES.flatMap((rule) => rule(context)));
-  const score = isCvEmpty(cv) ? 0 : calculateScore(issues);
+  const score = isCvEmpty(cv)
+    ? 0
+    : Math.round(calculateScore(issues) * completenessRatio(cv));
 
   return {
     score,

@@ -5,6 +5,7 @@ import {
   experienceItem,
   perfectCv,
 } from './cv-health.fixtures';
+import { calculateScore } from './score';
 
 const POLISH_BULLETS = [
   'Odpowiadałem za rozwój aplikacji webowej w Angularze dla klientów z branży finansowej',
@@ -49,10 +50,32 @@ describe('analyzeCv', () => {
     expect(report.band).toBe('needs-work');
   });
 
-  it('scores a CV with only a name using the normal penalties', () => {
+  it('scores 0 for a CV with only a name, as no key section is filled', () => {
     const cv = emptyCv();
     cv.contact.name = 'Jane Doe';
-    expect(analyzeCv(cv, DEFAULT_OPTIONS).score).toBe(51);
+    const report = analyzeCv(cv, DEFAULT_OPTIONS);
+    expect(report.score).toBe(0);
+    expect(report.band).toBe('needs-work');
+  });
+
+  it('scales the penalty score by the share of filled key sections', () => {
+    const cv = emptyCv();
+    cv.contact.name = 'Jane Doe';
+    cv.contact.email = 'jane@example.com';
+    expect(analyzeCv(cv, DEFAULT_OPTIONS).score).toBe(17);
+
+    cv.contact.phone = '+48 123 456 789';
+    const report = analyzeCv(cv, DEFAULT_OPTIONS);
+    expect(report.score).toBe(18);
+    expect(report.band).toBe('needs-work');
+  });
+
+  it('scores a CV without experience at three quarters of its penalty score', () => {
+    const cv = perfectCv();
+    cv.experience = [];
+    const report = analyzeCv(cv, DEFAULT_OPTIONS);
+    expect(report.score).toBe(Math.round(calculateScore(report.issues) * 0.75));
+    expect(report.score).toBeLessThanOrEqual(75);
   });
 
   it('sorts issues by section, then severity', () => {

@@ -215,6 +215,31 @@ describe('CvBuilder health checks', () => {
       expect(ruleIds()).toContain('format.too-long');
     });
 
+    it('scales the score of a loaded CV by its completeness', () => {
+      setup('doc-id');
+      flushDebounce();
+      const report = component.healthReport();
+      expect(report.score).toBe(54);
+      const checksTab = element().querySelectorAll('[role="tab"]')[1];
+      expect(checksTab.getAttribute('aria-label')).toBe(
+        `Checks, score 54 out of 100, ${report.issues.length} issues`,
+      );
+    });
+
+    it('scores a new CV with contact details only at a quarter', () => {
+      setup();
+      component.updateContactField('name', 'Jane Doe');
+      component.updateContactField('email', 'jane@example.com');
+      component.updateContactField('phone', '+48 123 456 789');
+      flushDebounce();
+      expect(component.healthReport().score).toBe(18);
+      expect(
+        element()
+          .querySelectorAll('[role="tab"]')[1]
+          .getAttribute('aria-label'),
+      ).toContain('score 18 out of 100');
+    });
+
     it('analyses the loaded CV in edit mode', () => {
       setup('doc-id');
       flushDebounce();
