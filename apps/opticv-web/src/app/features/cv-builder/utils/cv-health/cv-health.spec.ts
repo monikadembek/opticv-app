@@ -34,9 +34,25 @@ describe('analyzeCv', () => {
       'contact.email-missing',
       'experience.missing',
     ]);
+    expect(report.score).toBe(0);
     expect(report.band).toBe('needs-work');
     expect(report.summaryWordCount).toBe(0);
     expect(report.bulletHints).toEqual({});
+  });
+
+  it('scores 0 when only a GDPR clause and a blank experience entry exist', () => {
+    const cv = emptyCv();
+    cv.gdprClause = 'I agree to the processing of my personal data.';
+    cv.experience = [experienceItem({ title: null, company: null })];
+    const report = analyzeCv(cv, DEFAULT_OPTIONS);
+    expect(report.score).toBe(0);
+    expect(report.band).toBe('needs-work');
+  });
+
+  it('scores a CV with only a name using the normal penalties', () => {
+    const cv = emptyCv();
+    cv.contact.name = 'Jane Doe';
+    expect(analyzeCv(cv, DEFAULT_OPTIONS).score).toBe(51);
   });
 
   it('sorts issues by section, then severity', () => {

@@ -10,6 +10,7 @@ import type {
   RuleContext,
 } from './cv-health.types';
 import { bulletFieldId } from './field-ids';
+import { isCvEmpty } from './is-cv-empty';
 import { collectWritingText, isLikelyEnglish } from './language-detection';
 import { analyzeBullet } from './rules/bullet-analysis';
 import { contactRules } from './rules/contact.rules';
@@ -68,7 +69,7 @@ export function analyzeCv(
   const english = isLikelyEnglish(collectWritingText(cv));
   const context: RuleContext = { cv, options, english };
   const issues = sortIssues(RULES.flatMap((rule) => rule(context)));
-  const score = calculateScore(issues);
+  const score = isCvEmpty(cv) ? 0 : calculateScore(issues);
 
   return {
     score,
